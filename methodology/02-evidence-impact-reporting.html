@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence, Impact, and Reporting · Broken Access Control Academy</title>
+<meta name="description" content="Turn an observation into a reproducible finding: evidence quality, impact narrative, severity, remediation advice, and retest.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html" class="active" aria-current="page">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Methodology</span><span>/</span><span aria-current="page">Evidence, Impact, and Reporting</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Evidence, Impact, and Reporting</h1>
+<blockquote>
+<p><strong>Level:</strong> All levels · <strong>Time:</strong> 35 minutes · <strong>Prerequisite:</strong> <a href="01-testing-methodology.html">Security Testing Methodology</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>A finding is not a status code. It is a claim about <strong>who can do what, to which object, under which conditions, with what impact, because of which missing or misapplied policy</strong>.</p>
+<p>A good report lets a second person reproduce the result, understand the business impact, and fix the cause.</p>
+<h2>The anatomy of a finding</h2>
+<p>A complete finding has:</p>
+<ol>
+<li><strong>Title:</strong> a short statement of the access that is possible.</li>
+<li><strong>Summary:</strong> who can do what, to which object.</li>
+<li><strong>Affected scope:</strong> endpoint, feature, role, tenant, data type.</li>
+<li><strong>Preconditions:</strong> account type, state, feature flag, or timing.</li>
+<li><strong>Steps to reproduce:</strong> numbered, minimal, deterministic.</li>
+<li><strong>Evidence:</strong> request and response, redacted; state before and after.</li>
+<li><strong>Expected behavior:</strong> the policy that should have applied.</li>
+<li><strong>Actual behavior:</strong> what the server did.</li>
+<li><strong>Impact:</strong> confidentiality, integrity, availability, financial, compliance.</li>
+<li><strong>Root cause:</strong> the missing or misapplied control.</li>
+<li><strong>Remediation:</strong> the design change, not just a patch.</li>
+<li><strong>Retest plan:</strong> how to verify the fix.</li>
+</ol>
+<h2>Evidence quality</h2>
+<p>Strong evidence is:</p>
+<ul>
+<li><strong>Reproducible:</strong> another tester can follow the steps.</li>
+<li><strong>Minimal:</strong> only the changes needed to prove the issue.</li>
+<li><strong>Attributable:</strong> the caller, object, and action are clear.</li>
+<li><strong>Redacted:</strong> no real personal data, tokens, or secrets.</li>
+<li><strong>Consistent:</strong> the control and test requests are shown together.</li>
+<li><strong>Complete:</strong> status, body, headers, and side effects.</li>
+</ul>
+<p>Weak evidence:</p>
+<ul>
+<li>A response capture without the request.</li>
+<li>A claim that “the ID was changed” without showing which ID.</li>
+<li>A result from a different account than the one described.</li>
+<li>A 200 response with no proof that the data belongs to another user.</li>
+<li>A reflected value with no proof of persistence.</li>
+<li>A test that changed several variables at once.</li>
+</ul>
+<h2>Impact narrative</h2>
+<p>Impact is not “high” because the endpoint looks important. It is high because of what the attacker can do and who is affected.</p>
+<p>Write the narrative in this order:</p>
+<ol>
+<li><strong>Who is the attacker?</strong> Anonymous, authenticated user, support agent, tenant admin, insider.</li>
+<li><strong>What do they gain?</strong> Read, change, delete, approve, transfer, export, escalate.</li>
+<li><strong>Whose data or state?</strong> One object, one user, one tenant, all tenants.</li>
+<li><strong>How many?</strong> One record, a list, a batch, an export.</li>
+<li><strong>What is the business consequence?</strong> Privacy, fraud, financial loss, compliance, trust.</li>
+<li><strong>What conditions are required?</strong> Account, state, timing, feature flag.</li>
+<li><strong>Is it reversible?</strong> Read vs write, soft delete vs permanent, payment vs refund.</li>
+</ol>
+<p>A horizontal read of one fictional record may be low severity. The same flaw on a list endpoint that returns every customer in every tenant may be critical. The difference is scope and impact, not the technical pattern.</p>
+<h2>Severity</h2>
+<p>Severity combines impact and likelihood:</p>
+<ul>
+<li><strong>Impact:</strong> what can be lost or changed, and how bad it is.</li>
+<li><strong>Likelihood:</strong> who can exploit it, what access is needed, how easy it is to discover.</li>
+<li><strong>Scope:</strong> one object, one tenant, or the whole system.</li>
+<li><strong>Reversibility:</strong> read, reversible write, irreversible write.</li>
+<li><strong>Detection:</strong> is the action logged and alerted?</li>
+</ul>
+<p>A simple rubric:</p>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Typical conditions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Critical</td>
+<td>Cross-tenant or system-wide data access; admin takeover; financial loss at scale; unauthenticated access to sensitive data</td>
+</tr>
+<tr>
+<td>High</td>
+<td>Access to another user&#39;s sensitive data or actions; privilege escalation with meaningful scope</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>Limited data exposure or state change; requires special conditions; low-privilege impact</td>
+</tr>
+<tr>
+<td>Low</td>
+<td>Minimal data, cosmetic, or requires unrealistic conditions</td>
+</tr>
+</tbody></table>
+<p>Severity is a communication tool, not a precise science. Explain the reasoning.</p>
+<h2>Root cause</h2>
+<p>The root cause is the policy gap, not the individual request.</p>
+<p>Examples:</p>
+<ul>
+<li>The endpoint loaded the object by global identifier and did not scope by tenant.</li>
+<li>The guard checked the first element of a list.</li>
+<li>The update copied every client field into the record.</li>
+<li>The role check was applied to the UI route but not the API route.</li>
+<li>The workflow checked the caller but not the state.</li>
+<li>The export query lacked the tenant predicate.</li>
+<li>The cache key omitted the tenant.</li>
+</ul>
+<p>A root cause that says “the endpoint is vulnerable” is not a root cause. A root cause that names the missing decision is.</p>
+<h2>Remediation advice</h2>
+<p>Remediation should address the class of failure, not only the reported request.</p>
+<p>Weak advice:</p>
+<blockquote>
+<p>Validate the ID.</p>
+</blockquote>
+<p>Stronger advice:</p>
+<blockquote>
+<p>Derive the tenant from the authenticated principal, include it in every query, and authorize the resolved object immediately before use. Apply the same policy to the list, detail, export, and legacy routes. Add a negative test for cross-tenant access.</p>
+</blockquote>
+<p>A good remediation section includes:</p>
+<ul>
+<li>The design change.</li>
+<li>The scope of the change (all routes, versions, actions).</li>
+<li>The validation or test that proves the fix.</li>
+<li>Any migration or data cleanup.</li>
+<li>Monitoring or audit improvements.</li>
+</ul>
+<h2>Retest</h2>
+<p>A retest should:</p>
+<ol>
+<li>Repeat the original steps.</li>
+<li>Confirm the expected denial.</li>
+<li>Try the same class of bypass: alternate route, method, version, identifier encoding.</li>
+<li>Check that the fix did not break legitimate access.</li>
+<li>Confirm the audit log records the decision.</li>
+<li>Update the finding status.</li>
+</ol>
+<p>A fix that blocks only the reported request may leave the class open.</p>
+<h2>Writing style</h2>
+<ul>
+<li>Lead with the impact, not the attack input.</li>
+<li>Use plain language.</li>
+<li>Separate observation from interpretation.</li>
+<li>State assumptions and preconditions.</li>
+<li>Avoid blame; describe the system.</li>
+<li>Redact secrets and personal data.</li>
+<li>Link evidence to steps.</li>
+<li>Keep the reproduction minimal.</li>
+</ul>
+<h2>A short example</h2>
+<p><strong>Title:</strong> A authenticated user can read any tenant&#39;s invoices through the invoice detail route.</p>
+<p><strong>Summary:</strong> An authenticated user in tenant A can request an invoice belonging to tenant B by changing the invoice identifier. The server resolves the invoice by global identifier and does not include the caller&#39;s tenant in the query or the authorization decision.</p>
+<p><strong>Impact:</strong> Any authenticated user can read every tenant&#39;s invoice data, including customer names, amounts, and billing addresses. The endpoint is reachable from the normal UI and requires no special role.</p>
+<p><strong>Root cause:</strong> The invoice lookup is not scoped to the authenticated tenant, and the authorization decision is not applied to the resolved invoice.</p>
+<p><strong>Remediation:</strong> Derive the tenant from the session, scope the query by tenant, authorize the resolved invoice, and add a cross-tenant negative test for every invoice route and version.</p>
+<p>This is short, reproducible, and actionable. It does not include a single line of code.</p>
+<h2>Knowledge check</h2>
+<ol>
+<li>What are the parts of a complete finding?</li>
+<li>What makes evidence reproducible?</li>
+<li>Why is scope important for severity?</li>
+<li>What is the difference between a symptom and a root cause?</li>
+<li>Why is “validate the ID” weak remediation?</li>
+<li>What should a retest include?</li>
+<li>Why should evidence be redacted?</li>
+<li>What is the first thing a report should communicate?</li>
+</ol>
+<p>Next: <a href="../remediation/secure-design.html">Secure Design and Remediation</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="01-testing-methodology.html"><span>Previous</span><strong>Security Testing Methodology</strong></a><a class="pager-link next" href="../remediation/secure-design.html"><span>Next</span><strong>Secure Design and Remediation</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

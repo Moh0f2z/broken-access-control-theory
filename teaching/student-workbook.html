@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Workbook · Broken Access Control Academy</title>
+<meta name="description" content="Exercises, worksheets, a capstone, and self-assessment for a code-free access-control course.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html" class="active" aria-current="page">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Teaching</span><span>/</span><span aria-current="page">Student Workbook</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Student Workbook</h1>
+<blockquote>
+<p><strong>How to use this workbook:</strong> complete the exercises after the matching lesson. Write your answers before reading the suggested discussion points in class. The workbook is designed for individual study or a facilitated workshop.</p>
+</blockquote>
+<h2>Learning contract</h2>
+<p>By the end of this workbook, you will be able to:</p>
+<ul>
+<li>Explain an authorization decision in terms of caller, action, object, policy, and state.</li>
+<li>Build an object graph and a test matrix for a described application.</li>
+<li>Identify object-level, function-level, field-level, tenant, and business-logic gaps.</li>
+<li>Describe a safe test with controls and one-variable changes.</li>
+<li>Write a finding with impact, root cause, remediation, and retest.</li>
+</ul>
+<p>You do not need to write code. You need to reason precisely and write clearly.</p>
+<h2>Exercise 1: Vocabulary</h2>
+<p>Define each term in one sentence:</p>
+<ol>
+<li>Authentication</li>
+<li>Authorization</li>
+<li>Principal</li>
+<li>Object</li>
+<li>Object identifier</li>
+<li>Policy</li>
+<li>Ownership</li>
+<li>Tenant</li>
+<li>Role</li>
+<li>Privilege</li>
+<li>Invariant</li>
+<li>State transition</li>
+</ol>
+<p>Then explain the difference between:</p>
+<ul>
+<li>A 401 and a 403.</li>
+<li>A role check and an object check.</li>
+<li>A hidden button and a server-side control.</li>
+<li>A UUID and an authorization decision.</li>
+</ul>
+<h2>Exercise 2: The five questions</h2>
+<p>For each feature, write the five questions and a plausible policy.</p>
+<h3>Feature A: A user views their own invoice</h3>
+<ul>
+<li>Who:</li>
+<li>What action:</li>
+<li>Which object:</li>
+<li>Which policy:</li>
+<li>Which state:</li>
+</ul>
+<h3>Feature B: A support agent views a customer&#39;s order</h3>
+<ul>
+<li>Who:</li>
+<li>What action:</li>
+<li>Which object:</li>
+<li>Which policy:</li>
+<li>Which state:</li>
+</ul>
+<h3>Feature C: A tenant administrator invites a new member</h3>
+<ul>
+<li>Who:</li>
+<li>What action:</li>
+<li>Which object:</li>
+<li>Which policy:</li>
+<li>Which state:</li>
+</ul>
+<h3>Feature D: A finance user issues a refund</h3>
+<ul>
+<li>Who:</li>
+<li>What action:</li>
+<li>Which object:</li>
+<li>Which policy:</li>
+<li>Which state:</li>
+</ul>
+<h2>Exercise 3: Object graph</h2>
+<p>A collaboration product has:</p>
+<ul>
+<li>Tenants, each with members.</li>
+<li>Projects, each belonging to a tenant and having a owner.</li>
+<li>Documents, each belonging to a project and having an author.</li>
+<li>Comments, each belonging to a document and having an author.</li>
+<li>Invitations, each belonging to a tenant and naming an email address.</li>
+</ul>
+<p>Draw the graph and answer:</p>
+<ol>
+<li>Which objects have a tenant field?</li>
+<li>Which objects have an owner or author?</li>
+<li>Which identifiers appear in a path, query, or body?</li>
+<li>Which relationships must be checked for a document read?</li>
+<li>Which relationships must be checked for an invitation acceptance?</li>
+<li>Where could a parent-child mismatch occur?</li>
+</ol>
+<h2>Exercise 4: Test matrix</h2>
+<p>Complete the expected behavior for a document object.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Owner</th>
+<th>Project member</th>
+<th>Other tenant</th>
+<th>Admin</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Read</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Update</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Delete</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Share</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Export</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>Then answer:</p>
+<ol>
+<li>Which cells require both a role check and an object check?</li>
+<li>Which cells require a tenant check?</li>
+<li>Which cells require a state check?</li>
+<li>Which cell is most likely to be forgotten? Why?</li>
+</ol>
+<h2>Exercise 5: Find the gap</h2>
+<p>For each description, identify the missing decision.</p>
+<h3>Case A</h3>
+<p>A detail endpoint receives a document identifier, loads the document, and returns it. The caller is authenticated. The endpoint does not compare the document&#39;s owner to the caller.</p>
+<p>Missing decision:</p>
+<h3>Case B</h3>
+<p>A role-change endpoint checks that the caller is an administrator. It accepts a target user identifier and a role name. It does not check which role the caller may assign.</p>
+<p>Missing decision:</p>
+<h3>Case C</h3>
+<p>A profile update accepts a name, email, and any other fields in the body. The server copies the body into the user record. A user adds a role field.</p>
+<p>Missing decision:</p>
+<h3>Case D</h3>
+<p>A report endpoint accepts a tenant identifier from the query and returns all orders for that tenant. The caller is authenticated.</p>
+<p>Missing decision:</p>
+<h3>Case E</h3>
+<p>An order completion endpoint checks that the order belongs to the caller. It does not check whether the order is paid.</p>
+<p>Missing decision:</p>
+<h2>Exercise 6: Identifier ambiguity</h2>
+<p>Read the description and answer in prose.</p>
+<blockquote>
+<p>A guard checks the exact path. A router removes trailing slashes and collapses double slashes before matching. The object route is protected by the guard only for the exact path.</p>
+</blockquote>
+<ol>
+<li>Describe a request that could pass the guard and reach the object route.</li>
+<li>Why is a redirect not proof of safety?</li>
+<li>What is the correct place to normalize?</li>
+<li>What should happen to ambiguous paths?</li>
+</ol>
+<p>Repeat for:</p>
+<ul>
+<li>A numeric route that rejects letters and a fallback route that converts a numeric prefix.</li>
+<li>A query parameter that the guard reads as a single value and the endpoint reads as a list.</li>
+<li>A JSON body with a duplicate key that one layer reads first and another reads last.</li>
+</ul>
+<h2>Exercise 7: Mass assignment</h2>
+<p>A user profile update accepts:</p>
+<ul>
+<li>display name</li>
+<li>email</li>
+<li>locale</li>
+<li>avatar</li>
+<li>role</li>
+<li>tenant identifier</li>
+<li>account status</li>
+</ul>
+<p>Answer:</p>
+<ol>
+<li>Which fields should a normal user be allowed to set?</li>
+<li>Which fields should be immutable through this endpoint?</li>
+<li>Which fields need a separate privileged action?</li>
+<li>What is the correct allowlist for a normal user?</li>
+<li>What response fields should be hidden from another user?</li>
+<li>How would you test whether the server honors an unexpected field?</li>
+</ol>
+<h2>Exercise 8: Workflow</h2>
+<p>An order flow is:</p>
+<blockquote>
+<p>draft → submitted → paid → fulfilled → closed</p>
+</blockquote>
+<p>The API exposes:</p>
+<ul>
+<li>Create order.</li>
+<li>Submit order.</li>
+<li>Pay order.</li>
+<li>Fulfil order.</li>
+<li>Close order.</li>
+</ul>
+<p>Answer:</p>
+<ol>
+<li>What are the invariants for each transition?</li>
+<li>Which actor may perform each transition?</li>
+<li>What are the preconditions for fulfilment?</li>
+<li>What happens if fulfilment is called directly after draft?</li>
+<li>What happens if pay is called twice?</li>
+<li>What happens if fulfil is called twice?</li>
+<li>Where should the state be checked?</li>
+<li>Why is hiding the fulfil button insufficient?</li>
+</ol>
+<h2>Exercise 9: Money and quantities</h2>
+<p>A checkout accepts a product identifier, quantity, unit price, total, currency, and coupon code.</p>
+<p>Answer:</p>
+<ol>
+<li>Which values should be server-controlled?</li>
+<li>Which values may the client choose, within limits?</li>
+<li>What should happen if the client sends a negative quantity?</li>
+<li>What should happen if the client sends a zero total?</li>
+<li>What should happen if the catalog price changes after checkout?</li>
+<li>How should the server store the price used at purchase?</li>
+<li>Why is integer minor-unit arithmetic safer?</li>
+<li>What should reconciliation compare?</li>
+</ol>
+<h2>Exercise 10: Race and quota</h2>
+<p>A wallet has a balance of 10,000 cents. A redemption costs 6,000 cents. The server reads the balance, checks that it is sufficient, then debits.</p>
+<p>Answer:</p>
+<ol>
+<li>What is the invariant?</li>
+<li>Where is the race window?</li>
+<li>What happens if two requests run concurrently?</li>
+<li>What is an atomic fix, described conceptually?</li>
+<li>What is an idempotency key for?</li>
+<li>What would you monitor to detect the failure?</li>
+<li>How would you test it safely?</li>
+</ol>
+<p>A coupon is limited to one redemption per account. The counter is stored per server process. Answer:</p>
+<ol>
+<li>What is the quota dimension that is wrong?</li>
+<li>How can the quota be bypassed?</li>
+<li>Where should the counter live?</li>
+<li>What should happen at the boundary?</li>
+</ol>
+<h2>Exercise 11: Writing a finding</h2>
+<p>Write a complete finding for this observation:</p>
+<blockquote>
+<p>Alice, a normal user in tenant A, requested an invoice belonging to Bob in tenant B. The response was 200 and contained Bob&#39;s customer name, amount, and billing address. Alice changed only the invoice identifier. The invoice endpoint is reachable from the normal UI.</p>
+</blockquote>
+<p>Include:</p>
+<ul>
+<li>Title</li>
+<li>Summary</li>
+<li>Affected scope</li>
+<li>Preconditions</li>
+<li>Steps to reproduce</li>
+<li>Expected behavior</li>
+<li>Actual behavior</li>
+<li>Impact</li>
+<li>Root cause</li>
+<li>Remediation</li>
+<li>Retest plan</li>
+</ul>
+<h2>Capstone: The multi-tenant project tool</h2>
+<h3>System description</h3>
+<p>The application has:</p>
+<ul>
+<li>Tenants with members and roles: owner, admin, member, viewer.</li>
+<li>Projects belonging to a tenant, with an owner and members.</li>
+<li>Documents belonging to a project, with an author and visibility (private, project, tenant).</li>
+<li>Comments belonging to a document.</li>
+<li>Invitations belonging to a tenant and naming an email address.</li>
+<li>Exports that produce a CSV of a project&#39;s documents.</li>
+<li>Notifications that send a link to a document.</li>
+<li>An older API version that is still active.</li>
+</ul>
+<h3>Your task</h3>
+<ol>
+<li>Draw the object graph and label ownership, tenant, and state.</li>
+<li>Build a role-function matrix.</li>
+<li>Build an object-action matrix for documents and projects.</li>
+<li>Identify at least three candidate authorization gaps.</li>
+<li>For each candidate, describe a safe test with controls.</li>
+<li>Write a finding for the highest-impact candidate.</li>
+<li>Propose a remediation plan covering policy, canonicalization, tenancy, and tests.</li>
+<li>Describe how you would verify the fix and monitor for regressions.</li>
+</ol>
+<h3>Suggested gap areas</h3>
+<ul>
+<li>A project route that checks tenant but not project ownership.</li>
+<li>A document route that checks project membership but not document visibility.</li>
+<li>An export that includes all documents in the tenant.</li>
+<li>An invitation acceptance that does not verify the recipient.</li>
+<li>A notification link that bypasses authorization.</li>
+<li>An older API version with a weaker guard.</li>
+<li>A role update that allows self-escalation.</li>
+<li>A batch route that checks only the first identifier.</li>
+</ul>
+<h2>Self-assessment</h2>
+<p>Rate yourself from 1 (not yet) to 5 (confident):</p>
+<table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Explain authentication vs authorization</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Describe the major access-control models</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Build an object graph</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Identify object-level gaps</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Identify function-level gaps</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Identify mass-assignment gaps</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Analyze tenant boundaries</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Model business invariants</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Explain race and TOCTOU risks</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Test with controls and one variable</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Write an evidence-based finding</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Propose a durable remediation</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>For any skill below 3, revisit the matching lesson and complete one scenario brief.</p>
+<h2>Answer guidance</h2>
+<p>There is no single correct answer for the analysis exercises. A strong answer:</p>
+<ul>
+<li>Names the caller, action, object, policy, and state.</li>
+<li>States the expected denial and the observed behavior.</li>
+<li>Explains the root cause as a missing or misapplied decision.</li>
+<li>Proposes a fix that covers the class of failure, not one request.</li>
+<li>Includes a negative test and a retest plan.</li>
+</ul>
+<p>Discuss your answers in class. If your answer only says “validate the input,” it is not yet complete.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="instructor-guide.html"><span>Previous</span><strong>Instructor Guide</strong></a><a class="pager-link next" href="../scenarios/briefs.html"><span>Next</span><strong>Scenario Briefs</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

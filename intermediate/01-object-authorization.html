@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object-Level Authorization · Broken Access Control Academy</title>
+<meta name="description" content="Testing every object reference, every identifier location, and every action: the systematic method behind IDOR and BOLA analysis.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html" class="active" aria-current="page">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Intermediate Path</span><span>/</span><span aria-current="page">Object-Level Authorization</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Object-Level Authorization</h1>
+<blockquote>
+<p><strong>Level:</strong> Intermediate · <strong>Time:</strong> 45 minutes · <strong>Prerequisite:</strong> <a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>Object-level authorization is the decision that a specific caller may perform a specific action on a specific object. It is not enough to authenticate the caller, and it is not enough to check the route. The server must resolve the object and apply the policy to that object.</p>
+<p>Testing object-level authorization means testing <strong>every reference</strong>, in <strong>every location</strong>, for <strong>every action</strong>, against <strong>more than one identity</strong>.</p>
+<h2>The object graph</h2>
+<p>Most applications expose a graph of objects:</p>
+<blockquote>
+<p>user → project → document → comment</p>
+</blockquote>
+<p>Each edge may carry an identifier. Each object may have an owner, a tenant, a parent, and a state. Authorization can fail at any edge.</p>
+<p>A tester should draw the graph before testing:</p>
+<ul>
+<li>Which objects exist?</li>
+<li>Which object contains which?</li>
+<li>Which identifier represents each object?</li>
+<li>Which field records ownership?</li>
+<li>Which field records the tenant?</li>
+<li>Which actions are available on each object?</li>
+</ul>
+<p>The graph turns a vague instruction (“test IDOR”) into a finite list of references and actions.</p>
+<h2>Where references appear</h2>
+<p>An object reference can appear in more places than the obvious path segment.</p>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Example</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Path</td>
+<td>/api/users/9</td>
+<td>The classic IDOR location</td>
+</tr>
+<tr>
+<td>Query</td>
+<td>?userId=9</td>
+<td>Often used for filters and lookups</td>
+</tr>
+<tr>
+<td>Body</td>
+<td>userId, ownerId, documentId</td>
+<td>Over-posting and identity confusion</td>
+</tr>
+<tr>
+<td>Nested path</td>
+<td>/users/10/projects/5</td>
+<td>Parent and child must both be checked</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>X-User-Id, X-Tenant-Id</td>
+<td>Dangerous if trusted from the client</td>
+</tr>
+<tr>
+<td>Cookie</td>
+<td>tenant hint, user hint</td>
+<td>Context can be tampered with</td>
+</tr>
+<tr>
+<td>Indirect reference</td>
+<td>signed key, mapping identifier</td>
+<td>Must be resolved and authorized</td>
+</tr>
+<tr>
+<td>Batch or list</td>
+<td>ids=10,9,8</td>
+<td>Every element must be checked</td>
+</tr>
+<tr>
+<td>Report or export</td>
+<td>tenant, date range, filters</td>
+<td>Aggregates can cross boundaries</td>
+</tr>
+</tbody></table>
+<p>A route with one identifier is only the beginning. The same object may be reachable through a versioned route, a nested route, a search route, a resolve route, an export route, or a batch route.</p>
+<h2>Actions, not just reads</h2>
+<p>Object-level authorization applies to every action, not only to GET.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Typical method</th>
+<th>What can go wrong</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Read</td>
+<td>GET</td>
+<td>Another user&#39;s record is returned</td>
+</tr>
+<tr>
+<td>Create</td>
+<td>POST</td>
+<td>The caller sets an owner, tenant, role, or price</td>
+</tr>
+<tr>
+<td>Update</td>
+<td>PUT or PATCH</td>
+<td>Another user&#39;s record is changed</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>DELETE</td>
+<td>Another user&#39;s record is removed</td>
+</tr>
+<tr>
+<td>Share</td>
+<td>POST</td>
+<td>A non-owner grants access</td>
+</tr>
+<tr>
+<td>Transfer</td>
+<td>POST</td>
+<td>Ownership moves without both parties&#39; consent</td>
+</tr>
+<tr>
+<td>Approve</td>
+<td>POST</td>
+<td>A workflow step is skipped or performed by the wrong role</td>
+</tr>
+<tr>
+<td>Export</td>
+<td>GET or POST</td>
+<td>An aggregate crosses a tenant or ownership boundary</td>
+</tr>
+<tr>
+<td>Refund</td>
+<td>POST</td>
+<td>A financial action is performed by an unauthorized caller</td>
+</tr>
+</tbody></table>
+<p>Read is often the easiest to test, but write actions usually have higher impact. A missing read check exposes data; a missing write check changes it.</p>
+<h2>The one-variable method</h2>
+<p>The core testing method is simple:</p>
+<ol>
+<li>Authenticate as Alice.</li>
+<li>Capture a request that returns or changes Alice&#39;s own object.</li>
+<li>Authenticate as Bob.</li>
+<li>Capture the equivalent request for Bob&#39;s object.</li>
+<li>Substitute <strong>one</strong> value from Bob&#39;s request into Alice&#39;s request.</li>
+<li>Keep Alice&#39;s identity and all other values unchanged.</li>
+<li>Compare status, body, and side effects.</li>
+<li>Repeat for every identifier location and every action.</li>
+</ol>
+<p>Changing one variable at a time is what makes the result attributable. If you change the identifier, the token, and the tenant at once, you cannot tell which change caused the difference.</p>
+<h2>Control requests</h2>
+<p>Every test needs a control:</p>
+<ul>
+<li><strong>Positive control:</strong> Alice&#39;s request for Alice&#39;s object succeeds.</li>
+<li><strong>Negative control:</strong> Alice&#39;s request for Bob&#39;s object should be denied.</li>
+<li><strong>Baseline:</strong> Bob&#39;s request for Bob&#39;s object succeeds with Bob&#39;s identity.</li>
+</ul>
+<p>If the positive control fails, the endpoint is broken or the request is wrong. If the negative control succeeds with Bob&#39;s data, you have a candidate finding.</p>
+<h2>Collection-level checks</h2>
+<p>Lists and batches are collections of objects. The policy must cover every element.</p>
+<p>A common failure pattern:</p>
+<ul>
+<li>The guard checks the first identifier in a list.</li>
+<li>The endpoint processes every identifier in the list.</li>
+<li>The response contains objects the caller does not own.</li>
+</ul>
+<p>Test with:</p>
+<ul>
+<li>A list containing only the caller&#39;s objects.</li>
+<li>A list containing only another user&#39;s objects.</li>
+<li>A mixed list with the caller&#39;s object first.</li>
+<li>A mixed list with the caller&#39;s object last.</li>
+<li>Duplicate identifiers.</li>
+<li>Empty, null, array, and object values.</li>
+</ul>
+<p>The policy should reject the entire request if any element is unauthorized, or filter the response to authorized elements. It should never return an unauthorized element because the first one passed.</p>
+<h2>Nested resources</h2>
+<p>A nested route expresses a relationship:</p>
+<blockquote>
+<p>parent / child</p>
+</blockquote>
+<p>The server must check:</p>
+<ol>
+<li>The parent exists.</li>
+<li>The parent belongs to the caller or is otherwise accessible.</li>
+<li>The child exists.</li>
+<li>The child belongs to the parent.</li>
+<li>The caller may perform the action on the child.</li>
+</ol>
+<p>Checking only the parent allows a caller to attach another user&#39;s child to their own parent. Checking only the child allows a caller to reach a child through a parent they do not own.</p>
+<p>Test mismatched combinations:</p>
+<ul>
+<li>Alice&#39;s parent with Alice&#39;s child (control).</li>
+<li>Alice&#39;s parent with Bob&#39;s child (candidate).</li>
+<li>Bob&#39;s parent with Alice&#39;s child (candidate).</li>
+<li>Nonexistent parent with a valid child.</li>
+<li>Valid parent with a nonexistent child.</li>
+</ul>
+<h2>Indirect references</h2>
+<p>An indirect reference is a value that maps to an object, such as a per-user key, a signed reference, or a random lookup value.</p>
+<p>Indirect references can reduce enumeration, but they do not replace authorization. The server must:</p>
+<ol>
+<li>Resolve the reference to an object.</li>
+<li>Confirm that the caller may access the resolved object.</li>
+<li>Reject references that are invalid, expired, or bound to another user.</li>
+</ol>
+<p>If the mapping is shared, predictable, or reusable, it becomes another identifier. If the mapping is per-user but the server does not check the binding, it becomes a bypass.</p>
+<h2>Response shape</h2>
+<p>Authorization is not only about which record is returned. It is also about which fields are returned.</p>
+<p>A record can be accessible while some of its fields are not:</p>
+<ul>
+<li>A profile may be visible to teammates, but the email and phone may be private.</li>
+<li>An order may be visible to support, but the payment details may be restricted.</li>
+<li>A document may be readable, but the internal notes may be owner-only.</li>
+<li>A report may include aggregate data but not individual customer records.</li>
+</ul>
+<p>Test the response shape:</p>
+<ul>
+<li>Which fields appear for the owner?</li>
+<li>Which fields appear for another user?</li>
+<li>Which fields appear for an administrator?</li>
+<li>Which fields appear in a list versus a detail view?</li>
+<li>Which fields appear in an export?</li>
+</ul>
+<p>A response that returns the whole record “because it is convenient” will leak every field added later.</p>
+<h2>The test matrix</h2>
+<p>For each object type, build a matrix:</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Action</th>
+<th>Reference location</th>
+<th>Alice</th>
+<th>Bob</th>
+<th>Admin</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Document</td>
+<td>Read</td>
+<td>Path</td>
+<td>Allowed</td>
+<td>Denied</td>
+<td>Allowed</td>
+<td>200 / 403</td>
+</tr>
+<tr>
+<td>Document</td>
+<td>Update</td>
+<td>Path</td>
+<td>Allowed</td>
+<td>Denied</td>
+<td>Allowed</td>
+<td>200 / 403</td>
+</tr>
+<tr>
+<td>Document</td>
+<td>Delete</td>
+<td>Path</td>
+<td>Allowed</td>
+<td>Denied</td>
+<td>Allowed</td>
+<td>200 / 403</td>
+</tr>
+<tr>
+<td>Project</td>
+<td>Read</td>
+<td>Nested path</td>
+<td>Allowed</td>
+<td>Denied</td>
+<td>Allowed</td>
+<td>200 / 403</td>
+</tr>
+<tr>
+<td>Project</td>
+<td>Transfer</td>
+<td>Body</td>
+<td>Denied</td>
+<td>Denied</td>
+<td>Allowed</td>
+<td>403 / 200</td>
+</tr>
+</tbody></table>
+<p>The matrix is both a test plan and a report artifact. It shows what was tested and what the expected policy is.</p>
+<h2>Evidence</h2>
+<p>For each candidate, record:</p>
+<ul>
+<li>The object type and identifier.</li>
+<li>The caller&#39;s identity and role.</li>
+<li>The action and method.</li>
+<li>The exact input locations that were changed.</li>
+<li>The baseline response.</li>
+<li>The test response.</li>
+<li>The side effect, if any.</li>
+<li>The policy that should have applied.</li>
+<li>The policy that actually ran.</li>
+</ul>
+<p>Evidence should be reproducible by someone else. “I changed the ID and it worked” is not evidence; “Alice&#39;s session requested Bob&#39;s document through the path identifier and received Bob&#39;s private fields” is.</p>
+<h2>Remediation</h2>
+<ul>
+<li><strong>Authorize the resolved object</strong>, immediately before use.</li>
+<li><strong>Scope queries by owner and tenant</strong> where possible.</li>
+<li><strong>Validate every element</strong> in a list or batch.</li>
+<li><strong>Check parent and child</strong> relationships in nested routes.</li>
+<li><strong>Apply the policy to every route variant</strong>, method, and version.</li>
+<li><strong>Shape responses explicitly</strong> by role and relationship.</li>
+<li><strong>Bind indirect references</strong> to the caller and the object.</li>
+<li><strong>Test the negative path</strong> for every object and action.</li>
+<li><strong>Centralize the policy</strong> so a new route cannot invent a weaker check.</li>
+</ul>
+<h2>Knowledge check</h2>
+<ol>
+<li>Why is authentication not object-level authorization?</li>
+<li>Name five locations where an object reference can appear.</li>
+<li>Why should a tester change only one variable at a time?</li>
+<li>What is a collection-level authorization bug?</li>
+<li>Which relationships must a nested route check?</li>
+<li>Why can an indirect reference still be insecure?</li>
+<li>What is the difference between object access and field access?</li>
+<li>What belongs in an object-authorization test matrix?</li>
+</ol>
+<p>Next: <a href="02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="../beginner/06-http-requests.html"><span>Previous</span><strong>HTTP Requests for Security Testing</strong></a><a class="pager-link next" href="02-identifier-ambiguity.html"><span>Next</span><strong>Identifier Ambiguity and Parser Differentials</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identifier Ambiguity and Parser Differentials · Broken Access Control Academy</title>
+<meta name="description" content="How guards and routers disagree: normalization, encoding, type coercion, duplicate parameters, method switching, header routing, and API versions.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html" class="active" aria-current="page">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Intermediate Path</span><span>/</span><span aria-current="page">Identifier Ambiguity and Parser Differentials</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Identifier Ambiguity and Parser Differentials</h1>
+<blockquote>
+<p><strong>Level:</strong> Intermediate · <strong>Time:</strong> 60 minutes · <strong>Prerequisite:</strong> <a href="01-object-authorization.html">Object-Level Authorization</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>Many access-control bypasses do not break the policy. They make the policy and the endpoint disagree about <strong>which object or route the request refers to</strong>.</p>
+<p>One layer sees a safe value; another layer sees an unsafe value. The guard authorizes one thing; the endpoint acts on another. The bug is the gap between the two interpretations.</p>
+<h2>The general pattern</h2>
+<p>A request passes through several components:</p>
+<ol>
+<li>A proxy or gateway.</li>
+<li>A router.</li>
+<li>An authentication layer.</li>
+<li>An authorization guard.</li>
+<li>The endpoint logic.</li>
+<li>A data store or downstream service.</li>
+</ol>
+<p>Each component may parse, normalize, decode, or coerce the input. If they do not agree, a request can satisfy the guard and still reach a different object.</p>
+<p>The tester&#39;s question is:</p>
+<blockquote>
+<p>Which component decides what this value means, and which component decides whether it is allowed?</p>
+</blockquote>
+<p>When those are different components with different rules, look for a differential.</p>
+<h2>Path normalization</h2>
+<p>Two components can disagree about whether two paths refer to the same resource.</p>
+<p>Common differences:</p>
+<ul>
+<li>A trailing slash: /users/9 and /users/9/.</li>
+<li>A double slash: /users//9.</li>
+<li>A dot segment: /users/./9 or /users/x/../9.</li>
+<li>An encoded slash: %2f or %2F.</li>
+<li>An encoded dot: %2e.</li>
+<li>A case difference: /Admin versus /admin.</li>
+<li>A suffix: /users/9.json or /users/9;param.</li>
+<li>A backslash on a platform that treats it as a separator.</li>
+</ul>
+<p>If the guard sees one form and the router matches another, the guard can be skipped while the endpoint still runs.</p>
+<h3>Trailing and double slashes</h3>
+<p>A guard may compare the path string exactly and skip the owner check for a “non-canonical” form. The router may normalize the path and still match the object route.</p>
+<p>The result: the request reaches the object endpoint without the check.</p>
+<p>A redirect is not proof of safety. The redirect may drop the guard, point to an unprotected route, or preserve the unsafe identifier.</p>
+<h3>Encoding</h3>
+<p>Encoding lets a value be represented in more than one way. A guard may decode once; the router may decode twice; the data store may decode again.</p>
+<p>Test:</p>
+<ul>
+<li>Single and double encoding.</li>
+<li>Encoded separators and dots.</li>
+<li>Mixed case encoding.</li>
+<li>Overlong or invalid sequences.</li>
+<li>Encoded null bytes.</li>
+<li>Unicode lookalikes and normalization forms.</li>
+</ul>
+<p>The Security rule is not “block every encoded character.” It is “canonicalize once, at a trusted layer, and reject ambiguous forms.”</p>
+<h2>Type coercion</h2>
+<p>An identifier may be a string at the HTTP layer and a number, array, or object after parsing. A lenient parser can turn a malformed value into a valid identifier.</p>
+<p>Common forms:</p>
+<ul>
+<li>A numeric prefix: 9abc becomes 9.</li>
+<li>Leading zeros: 09 becomes 9.</li>
+<li>A decimal or exponent: 9.0 or 9e0.</li>
+<li>A sign: +9 or -9.</li>
+<li>A hexadecimal form.</li>
+<li>An array where a scalar is expected: [9].</li>
+<li>An object where a scalar is expected: a structured value with an identifier field.</li>
+<li>A boolean or null where an identifier is expected.</li>
+</ul>
+<p>If the guard validates the raw string strictly but the endpoint coerces it leniently, the guard may reject the canonical form or accept a value the endpoint interprets differently.</p>
+<p>Strict parsing means:</p>
+<ol>
+<li>Parse once.</li>
+<li>Reject anything that is not the exact expected form.</li>
+<li>Use the parsed value for both the policy and the lookup.</li>
+<li>Never re-parse a different representation later.</li>
+</ol>
+<h2>Duplicate parameters</h2>
+<p>Duplicate inputs are a classic source of parser differentials.</p>
+<h3>Query and form parameters</h3>
+<p>A query string or form body can contain the same name more than once:</p>
+<blockquote>
+<p>id=10&amp;id=9</p>
+</blockquote>
+<p>Frameworks differ:</p>
+<ul>
+<li>Some keep the first value.</li>
+<li>Some keep the last value.</li>
+<li>Some produce an array.</li>
+<li>Some reject duplicates.</li>
+</ul>
+<p>If the authorization layer reads the first value and the endpoint reads the last, the same request can be authorized as one object and act on another.</p>
+<p>If the endpoint processes an array, the policy must cover every element. Checking only the first element is a collection-level bug.</p>
+<h3>JSON keys</h3>
+<p>JSON objects can contain duplicate keys. Parsers differ:</p>
+<ul>
+<li>Some keep the first.</li>
+<li>Some keep the last.</li>
+<li>Some reject the document.</li>
+<li>Some expose the raw body to one layer and the parsed object to another.</li>
+</ul>
+<p>A guard that inspects the raw body may see a different value than the endpoint that uses the parsed object.</p>
+<h3>Headers</h3>
+<p>Duplicate headers can be combined, split, or ignored depending on the proxy and the origin. A header used for identity or routing is especially dangerous when duplicates are possible.</p>
+<p>The defense is to reject ambiguous requests at the edge and to ensure every layer reads the same canonical representation.</p>
+<h2>Method switching</h2>
+<p>A route may be protected for one method but not another.</p>
+<p>Examples:</p>
+<ul>
+<li>GET is guarded; POST, PUT, PATCH, or DELETE reaches the same object without a check.</li>
+<li>A method override header or parameter changes the effective method after the guard has run.</li>
+<li>A method is treated as safe (GET) but the endpoint changes state.</li>
+<li>An older method is still supported for compatibility and lacks the newer guard.</li>
+</ul>
+<p>The policy must apply to the <strong>action</strong>, not the verb. If two methods perform the same action, they need the same authorization.</p>
+<h2>Header-based routing and rewriting</h2>
+<p>Proxies and frameworks may use headers to rewrite the request:</p>
+<ul>
+<li>A header that specifies an original URL.</li>
+<li>A header that specifies a rewrite URL.</li>
+<li>A forwarded host or prefix.</li>
+<li>A tenant or user header.</li>
+<li>A debugging or internal-routing header.</li>
+</ul>
+<p>The bug appears when a public route is authorized first, and a later component rewrites the request based on a client-controlled header. The guard authorized the public route; the endpoint serves the internal route.</p>
+<p>The defense is to strip or reject routing headers from untrusted clients, and to authorize after all rewrites, on the final route and object.</p>
+<h2>API versions and route variants</h2>
+<p>The same resource may be exposed by:</p>
+<ul>
+<li>Multiple API versions.</li>
+<li>Aliases and deprecated routes.</li>
+<li>Nested and flat routes.</li>
+<li>Search, resolve, and export routes.</li>
+<li>Batch and single-item routes.</li>
+<li>Different subdomains or hostnames.</li>
+</ul>
+<p>A guard on one variant does not protect another. The policy must be shared across versions, and old versions must be retired or routed through the same authorization layer.</p>
+<h2>Wildcards and catch-all routes</h2>
+<p>A wildcard route may resolve an object from a path that the guard did not anticipate.</p>
+<p>Examples:</p>
+<ul>
+<li>A catch-all route that accepts any suffix.</li>
+<li>A wildcard segment that can match a nested path.</li>
+<li>A file-extension route that bypasses a prefix check.</li>
+<li>A fallback route that parses an identifier leniently.</li>
+</ul>
+<p>The guard may see a path it does not recognize and allow it; the wildcard route still resolves the object.</p>
+<p>Test wildcard and fallback routes explicitly. A route that “should not be reachable” is still reachable if the router matches it.</p>
+<h2>Canonicalization principles</h2>
+<p>A secure design follows five rules:</p>
+<ol>
+<li><strong>Canonicalize once.</strong> Choose a single trusted layer to decode and normalize.</li>
+<li><strong>Reject ambiguity.</strong> Duplicate keys, encoded separators, arrays where scalars belong, and conflicting headers should be errors.</li>
+<li><strong>Use the same value everywhere.</strong> The guard and the endpoint must use the same parsed identifier.</li>
+<li><strong>Authorize the final route and object.</strong> Do not authorize a pre-rewrite path and act on a post-rewrite one.</li>
+<li><strong>Apply the policy to every variant.</strong> Versions, methods, aliases, and nested routes share the policy.</li>
+</ol>
+<p>A system that follows these rules can still have bugs, but it removes the entire class of “the guard saw something else” failures.</p>
+<h2>Testing checklist</h2>
+<p>For each object route:</p>
+<ul>
+<li>Request the canonical form.</li>
+<li>Add one and two trailing slashes.</li>
+<li>Add double slashes and dot segments.</li>
+<li>Encode separators and dots once and twice.</li>
+<li>Try a null byte, mixed case, and a suffix.</li>
+<li>Try leading zeros, numeric prefixes, decimals, exponents, signs, and hex forms.</li>
+<li>Send arrays and objects where a scalar is expected.</li>
+<li>Repeat query, form, and JSON keys with different values.</li>
+<li>Try every HTTP method that reaches the same action.</li>
+<li>Try method override headers and parameters.</li>
+<li>Try rewrite, original-URL, tenant, and identity headers.</li>
+<li>Try older API versions and aliases.</li>
+<li>Try wildcard and fallback routes.</li>
+<li>Verify the object actually returned or changed, not just the status.</li>
+</ul>
+<h2>Remediation</h2>
+<ul>
+<li>Normalize and validate at one trusted edge.</li>
+<li>Reject duplicate and ambiguous inputs.</li>
+<li>Parse identifiers strictly and use the parsed value everywhere.</li>
+<li>Apply authorization after routing and rewriting.</li>
+<li>Share the policy across versions, methods, and aliases.</li>
+<li>Remove or guard catch-all and fallback routes.</li>
+<li>Test the negative path for every variant.</li>
+<li>Log the canonical route and object used for the decision.</li>
+</ul>
+<h2>Knowledge check</h2>
+<ol>
+<li>Why can a guard and a router disagree about the same path?</li>
+<li>What is the difference between parsing and validating?</li>
+<li>Why is checking the first element of a list insufficient?</li>
+<li>How can duplicate JSON keys create an authorization gap?</li>
+<li>Why is method switching an authorization issue?</li>
+<li>What is the risk of authorizing before a rewrite?</li>
+<li>Why must every API version share the same policy?</li>
+<li>What does “canonicalize once” mean?</li>
+</ol>
+<p>Next: <a href="03-function-level-access.html">Function-Level Access Control</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="01-object-authorization.html"><span>Previous</span><strong>Object-Level Authorization</strong></a><a class="pager-link next" href="03-function-level-access.html"><span>Next</span><strong>Function-Level Access Control and Privilege Escalation</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

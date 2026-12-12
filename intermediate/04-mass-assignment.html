@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mass Assignment and Property-Level Authorization · Broken Access Control Academy</title>
+<meta name="description" content="Over-posting, hidden fields, allowlists, field-level policy, and why object access is not the same as field access.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html" class="active" aria-current="page">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Intermediate Path</span><span>/</span><span aria-current="page">Mass Assignment and Property-Level Authorization</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Mass Assignment and Property-Level Authorization</h1>
+<blockquote>
+<p><strong>Level:</strong> Intermediate · <strong>Time:</strong> 40 minutes · <strong>Prerequisite:</strong> <a href="03-function-level-access.html">Function-Level Access Control</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>A caller may be allowed to update an object without being allowed to update every <strong>field</strong> on that object.</p>
+<p>Mass assignment happens when the server copies a client-provided object into a stored record without restricting which fields the caller may set. The caller adds a field the UI never showed — a role, owner, tenant, price, balance, or state — and the server accepts it.</p>
+<p>The failure is not “the user updated their profile.” It is “the user updated a field that controls authorization.”</p>
+<h2>How it happens</h2>
+<p>A typical update flow:</p>
+<ol>
+<li>The client sends a partial object.</li>
+<li>The server merges it into the existing record.</li>
+<li>The merge accepts every key in the request.</li>
+<li>A sensitive field is now controlled by the client.</li>
+</ol>
+<p>The UI may only show name and email, but the request can contain more. The server sees a valid object and stores it.</p>
+<p>Common sensitive fields:</p>
+<ul>
+<li>Role, permissions, scopes.</li>
+<li>Owner, creator, assignee.</li>
+<li>Tenant, organization, workspace.</li>
+<li>Price, total, discount, currency.</li>
+<li>Balance, credit, quota.</li>
+<li>Status, approval, verification.</li>
+<li>Internal notes, flags, feature access.</li>
+<li>Password hash, recovery email, MFA state.</li>
+</ul>
+<p>A field does not need to be in the UI to be accepted. The tester&#39;s job is to discover which fields the server honors.</p>
+<h2>Why it is an authorization problem</h2>
+<p>Mass assignment can produce:</p>
+<ul>
+<li><strong>Vertical escalation:</strong> a user sets their own role to administrator.</li>
+<li><strong>Horizontal escalation:</strong> a user changes an object&#39;s owner to themselves.</li>
+<li><strong>Tenant escape:</strong> a user changes a tenant identifier.</li>
+<li><strong>Financial manipulation:</strong> a user changes a price, total, or credit.</li>
+<li><strong>Workflow bypass:</strong> a user sets a status to approved or paid.</li>
+<li><strong>Data integrity loss:</strong> a user changes fields that should be immutable.</li>
+</ul>
+<p>The impact depends on which field is writable. A writable nickname is harmless; a writable role is critical.</p>
+<h2>Allowlist versus blocklist</h2>
+<p>A <strong>blocklist</strong> tries to remove known dangerous fields:</p>
+<blockquote>
+<p>Remove role, owner, tenant, price, status.</p>
+</blockquote>
+<p>A blocklist fails when:</p>
+<ul>
+<li>A new sensitive field is added.</li>
+<li>A field has an alias or nested path.</li>
+<li>The same concept has different names in different endpoints.</li>
+<li>A nested object contains the sensitive field.</li>
+<li>The framework applies a different casing or naming convention.</li>
+</ul>
+<p>An <strong>allowlist</strong> defines exactly which fields the caller may set:</p>
+<blockquote>
+<p>A user may set display name, avatar, and locale. Nothing else.</p>
+</blockquote>
+<p>An allowlist fails closed. A new field is not writable until someone explicitly adds it. This is the correct default for user-controlled updates.</p>
+<h2>Field-level policy</h2>
+<p>Even an allowlist may need conditions. The same field may be writable by different actors in different states:</p>
+<ul>
+<li>A user may edit their own display name.</li>
+<li>A support agent may edit a customer&#39;s contact details.</li>
+<li>An administrator may edit a role, but not grant a role higher than their own.</li>
+<li>A finance user may edit a price before an order is paid, but not after.</li>
+<li>A tenant owner may transfer ownership, but only to a member of the tenant.</li>
+<li>No one may edit an audit field.</li>
+</ul>
+<p>Field-level policy answers:</p>
+<ol>
+<li>Which fields may this actor set?</li>
+<li>On which object?</li>
+<li>In which state?</li>
+<li>To which value?</li>
+<li>With which approval or audit?</li>
+</ol>
+<p>A single “can update” permission is too coarse for sensitive objects.</p>
+<h2>Nested and structured fields</h2>
+<p>Mass assignment can hide inside nested objects:</p>
+<ul>
+<li>A profile update contains an address object with unexpected keys.</li>
+<li>A settings update contains a permissions array.</li>
+<li>A document update contains an owner object instead of an identifier.</li>
+<li>A JSON merge contains a nested role field.</li>
+</ul>
+<p>If the server recursively merges nested objects, a sensitive field can be set several levels deep. If it replaces the entire object, the caller may drop fields the server expected to keep.</p>
+<p>Test nested structures explicitly. The allowlist must cover the full shape of the input, not only the top-level keys.</p>
+<h2>Response-side property authorization</h2>
+<p>Object access is not field access. A caller may be allowed to read a record but not every field in it.</p>
+<p>Examples:</p>
+<ul>
+<li>A teammate may see a profile but not the private email or phone.</li>
+<li>A support agent may see an order but not the full payment instrument.</li>
+<li>A project member may see a document but not the internal notes.</li>
+<li>A tenant administrator may see a user list but not password or MFA state.</li>
+</ul>
+<p>A response that serializes the whole record leaks fields by default. The correct design shapes the response by role, relationship, and field policy.</p>
+<p>Test:</p>
+<ul>
+<li>The owner&#39;s view versus another user&#39;s view.</li>
+<li>The list view versus the detail view.</li>
+<li>The normal view versus the export.</li>
+<li>The current API version versus an older version.</li>
+<li>The success response versus an error or debug response.</li>
+</ul>
+<h2>Discovery</h2>
+<p>To find mass-assignment candidates:</p>
+<ol>
+<li>Capture a legitimate update request.</li>
+<li>Identify every field the UI sends.</li>
+<li>Add likely sensitive fields one at a time.</li>
+<li>Use the same value type the server expects.</li>
+<li>Observe whether the response reflects the change.</li>
+<li>Re-read the object with a fresh request to confirm persistence.</li>
+<li>Check whether the change affects authorization or business state.</li>
+<li>Restore the original value.</li>
+</ol>
+<p>Do not test destructive or financial fields against a live system without explicit approval. Use fictional data and a reset plan.</p>
+<h2>Common false positives</h2>
+<p>Not every accepted field is a vulnerability:</p>
+<ul>
+<li>The server may accept the field but ignore it.</li>
+<li>The field may be writable by design for that role.</li>
+<li>The change may require a second approval.</li>
+<li>The response may echo the value without storing it.</li>
+<li>The field may be scoped to the caller and harmless.</li>
+</ul>
+<p>Confirm persistence and impact. A reflected value is not a stored change.</p>
+<h2>Remediation</h2>
+<ul>
+<li><strong>Use explicit allowlists</strong> for every create and update operation.</li>
+<li><strong>Separate input models from stored records.</strong> The client should never write directly into a database record.</li>
+<li><strong>Treat authorization fields as immutable</strong> through general updates.</li>
+<li><strong>Apply field-level policy</strong> for sensitive fields.</li>
+<li><strong>Validate nested structures</strong> with the same strictness as top-level fields.</li>
+<li><strong>Shape responses explicitly</strong> by role and relationship.</li>
+<li><strong>Log sensitive field changes</strong> with actor, old value, new value, and reason.</li>
+<li><strong>Test with unexpected fields</strong>, not only the ones the UI sends.</li>
+</ul>
+<h2>Knowledge check</h2>
+<ol>
+<li>What is mass assignment?</li>
+<li>Why is object-level access not the same as field-level access?</li>
+<li>Why is a blocklist weaker than an allowlist?</li>
+<li>Name five fields that should never be writable through a general profile update.</li>
+<li>How can a nested object hide a sensitive field?</li>
+<li>What is response-side property authorization?</li>
+<li>Why must you confirm persistence after a mass-assignment test?</li>
+<li>What is the correct default for a new field?</li>
+</ol>
+<p>Next: <a href="05-tenant-boundaries.html">Tenant and Aggregate Boundaries</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="03-function-level-access.html"><span>Previous</span><strong>Function-Level Access Control and Privilege Escalation</strong></a><a class="pager-link next" href="05-tenant-boundaries.html"><span>Next</span><strong>Tenant, Parent-Child, and Aggregate Boundaries</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

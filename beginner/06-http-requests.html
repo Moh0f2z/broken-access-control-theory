@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP Requests for Security Testing · Broken Access Control Academy</title>
+<meta name="description" content="Read a request like a tester: request line, path, query, body, headers, duplicate inputs, content types, and response analysis.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html" class="active" aria-current="page">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Beginner Path</span><span>/</span><span aria-current="page">HTTP Requests for Security Testing</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>HTTP Requests for Security Testing</h1>
+<blockquote>
+<p><strong>Level:</strong> Beginner · <strong>Time:</strong> 35 minutes · <strong>Prerequisite:</strong> <a href="01-web-applications-and-http.html">Web Applications and HTTP</a> and <a href="05-idor-and-bola.html">IDOR and BOLA</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>A security tester does not begin with a malicious input. They begin by reading the request and asking: <strong>which parts of this input does the application trust?</strong></p>
+<p>Every input is a potential authorization input: the method, the path, the query, the body, the headers, and the cookies. The tester&#39;s job is to find the one the server uses for a security decision — and the one it forgets.</p>
+<h2>The request line</h2>
+<p>The request line contains:</p>
+<ul>
+<li>The <strong>method</strong>, such as GET or POST.</li>
+<li>The <strong>path</strong>, such as /api/users/9.</li>
+<li>The <strong>query string</strong>, such as include=email.</li>
+<li>The <strong>protocol version</strong>, such as HTTP/1.1.</li>
+</ul>
+<p>The method selects the endpoint. The path selects the route. The query is application input. All three can influence authorization.</p>
+<p>A server may normalize the path before routing: collapsing double slashes, removing a trailing slash, decoding an encoded slash, or ignoring a suffix. A proxy may rewrite it. Two components that normalize differently can disagree about which route was authorized.</p>
+<h2>URL structure</h2>
+<p>In an HTTP request, the scheme, host, and port are usually expressed through the request target and the Host header rather than repeated in the path.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Example</th>
+<th>Security relevance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scheme</td>
+<td>https</td>
+<td>Transport protection, not authorization</td>
+</tr>
+<tr>
+<td>Host</td>
+<td>api.example.test</td>
+<td>Virtual host, tenant routing</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>443</td>
+<td>Service selection</td>
+</tr>
+<tr>
+<td>Path</td>
+<td>/api/users/9</td>
+<td>Route and object identifier</td>
+</tr>
+<tr>
+<td>Query</td>
+<td>id=9 and role=admin</td>
+<td>Filters, overrides, duplicates</td>
+</tr>
+<tr>
+<td>Fragment</td>
+<td>#top</td>
+<td>Not sent to the server</td>
+</tr>
+</tbody></table>
+<p>The fragment is client-side only. Do not expect the server to see it.</p>
+<h2>Path parameters</h2>
+<p>The object identifier is always a string. A path value of 09 is not the integer 9 until the application parses it. Different parsers may:</p>
+<ul>
+<li>Convert a numeric prefix and ignore the rest.</li>
+<li>Accept leading zeros as the same number.</li>
+<li>Reject non-canonical forms.</li>
+<li>Treat an encoded character as a separator or as data.</li>
+</ul>
+<p>This is why strict parsing matters. A route that expects a number can resolve a different record when a lenient parser converts a malformed value.</p>
+<p>A nested path contains more than one identifier. The endpoint must authorize both the parent and the child, and the relationship between them.</p>
+<h2>Query parameters</h2>
+<p>The query string begins with a question mark and contains name/value pairs separated by ampersands.</p>
+<p>Frameworks differ in whether they keep the first value, the last value, or an array when a parameter is repeated. If the authorization layer reads the first value and the endpoint reads the last, the same request passes two different identities. This is <strong>HTTP parameter pollution</strong>.</p>
+<p>Query parameters are also easy to log, share, and cache. Never put secrets in them, and never treat them as trusted context.</p>
+<h2>Request bodies</h2>
+<p>The body is a common place to hide privilege fields. If the server copies the whole body into a user record, Alice can set a role, owner, price, or state field.</p>
+<p>This is <strong>mass assignment</strong>, covered in the Intermediate path. The defensive question is not “did the client send this field?” but “is this field allowed to be set by this caller on this object in this state?”</p>
+<h2>Content types and parsing</h2>
+<p>The Content-Type header tells the server how to interpret the body. Common types include:</p>
+<table>
+<thead>
+<tr>
+<th>Content type</th>
+<th>Typical data</th>
+<th>Security note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>application/json</td>
+<td>Structured JSON</td>
+<td>Parser behavior on duplicate keys and types matters</td>
+</tr>
+<tr>
+<td>application/x-www-form-urlencoded</td>
+<td>Name/value pairs</td>
+<td>Repeated keys may become arrays</td>
+</tr>
+<tr>
+<td>multipart/form-data</td>
+<td>Files and fields</td>
+<td>Field and file handling can differ</td>
+</tr>
+<tr>
+<td>text/plain</td>
+<td>Raw text</td>
+<td>Often unparsed, sometimes passed through</td>
+</tr>
+<tr>
+<td>application/xml</td>
+<td>XML</td>
+<td>External entity risk if misconfigured</td>
+</tr>
+</tbody></table>
+<p>A server may accept multiple content types, and different parsers may disagree about duplicate keys or types. Always test the content type the server actually accepts, not only the one the UI sends.</p>
+<h2>Headers</h2>
+<p>Headers are name/value metadata. Security-relevant examples include:</p>
+<ul>
+<li><strong>Authorization:</strong> the credential.</li>
+<li><strong>Cookie:</strong> session or preference data.</li>
+<li><strong>X-User-Id and X-Tenant-Id:</strong> dangerous if trusted from the public internet.</li>
+<li><strong>X-Original-URL and X-Rewrite-URL:</strong> proxy rewrite instructions.</li>
+<li><strong>X-Forwarded-For and related headers:</strong> proxy metadata that must be set by a trusted proxy.</li>
+<li><strong>Host:</strong> virtual host selection and sometimes password-reset links.</li>
+</ul>
+<p>The bug is not that a header exists. The bug is that an untrusted client controls it and a security decision depends on it.</p>
+<h2>Cookies and sessions</h2>
+<p>A cookie is client-side storage. Its value can be replayed if stolen. The server must validate the session on every request and enforce authorization after resolving the user.</p>
+<p>Cookie attributes affect security:</p>
+<ul>
+<li><strong>Secure</strong> restricts transmission to HTTPS.</li>
+<li><strong>SameSite</strong> controls cross-site sending.</li>
+<li><strong>Path and Domain</strong> control scope.</li>
+<li><strong>Max-Age and Expires</strong> control lifetime.</li>
+<li><strong>HttpOnly</strong> prevents page scripts from reading the value.</li>
+</ul>
+<p>A cookie is not an identity. It is a reference to a server-side session or a signed claim. The server must resolve it and then authorize the action.</p>
+<h2>Duplicate and ambiguous inputs</h2>
+<p>Duplicates appear in query strings, form bodies, JSON keys, and headers.</p>
+<ul>
+<li>A framework may keep the first duplicate, the last duplicate, or an array.</li>
+<li>A JSON parser may keep the last duplicate key, while a raw inspection sees the first.</li>
+<li>A proxy may normalize a header differently from the origin.</li>
+</ul>
+<p>Whenever two layers read the same input differently, an attacker can look for a request that satisfies both. This is the general pattern behind parameter pollution, type confusion, and parser differentials.</p>
+<h2>Response analysis</h2>
+<p>When comparing two requests, record:</p>
+<ul>
+<li><strong>Status:</strong> 200, 201, 204, 400, 401, 403, 404, 409, 500.</li>
+<li><strong>Body:</strong> field names, record counts, identifiers, and whether the shape changes.</li>
+<li><strong>Headers:</strong> content type, length, caching, and cookies.</li>
+<li><strong>Timing:</strong> when it is relevant to a race or a quota.</li>
+<li><strong>Side effects:</strong> a record deleted, a balance changed, a role updated, an email sent.</li>
+</ul>
+<p>A 200 with an empty list may still be a leak if the list changes between users. A 403 may reveal that an object exists. A 404 may be deliberate masking. Compare behavior, not just numbers.</p>
+<h2>Building a request inventory</h2>
+<p>For each function, record:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Method</td>
+<td>GET, POST, PATCH, DELETE</td>
+<td>Different methods may have different guards</td>
+</tr>
+<tr>
+<td>Path</td>
+<td>/api/v5/users/9</td>
+<td>Route, version, object identifier</td>
+</tr>
+<tr>
+<td>Query</td>
+<td>id=9, role=admin</td>
+<td>Filters, overrides, duplicates</td>
+</tr>
+<tr>
+<td>Body</td>
+<td>userId, ownerId, role, price</td>
+<td>Over-posting and identity confusion</td>
+</tr>
+<tr>
+<td>Headers</td>
+<td>Authorization, tenant, rewrite</td>
+<td>Identity and routing</td>
+</tr>
+<tr>
+<td>Cookies</td>
+<td>session, tenant hint</td>
+<td>Authentication and context</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>status, fields, counts</td>
+<td>Evidence of authorization behavior</td>
+</tr>
+</tbody></table>
+<p>The inventory is the basis of the test matrix. Without it, testing becomes guessing.</p>
+<h2>Reading a request like a tester</h2>
+<p>Ask these questions in order:</p>
+<ol>
+<li>What is the application trying to do?</li>
+<li>Which identity is the server supposed to use?</li>
+<li>Which object is the application supposed to act on?</li>
+<li>Where does each of those values come from?</li>
+<li>Which inputs can the client change?</li>
+<li>Which inputs does the server trust for a security decision?</li>
+<li>What would a correct denial look like?</li>
+<li>What would a bypass look like in status, body, and side effects?</li>
+</ol>
+<p>The answers tell you where to change one variable. They also tell you what evidence to collect.</p>
+<h2>Knowledge check</h2>
+<ol>
+<li>Which parts of an HTTP request can influence authorization?</li>
+<li>Why does a path identifier remain a string until the application parses it?</li>
+<li>What is HTTP parameter pollution?</li>
+<li>Why is Content-Type security-relevant?</li>
+<li>Which headers are dangerous to trust from the public internet?</li>
+<li>What is the difference between a cookie and a session?</li>
+<li>Why is a 404 not proof of safety?</li>
+<li>What belongs in a request inventory?</li>
+</ol>
+<p>Next: <a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="05-idor-and-bola.html"><span>Previous</span><strong>IDOR and BOLA</strong></a><a class="pager-link next" href="../intermediate/01-object-authorization.html"><span>Next</span><strong>Object-Level Authorization</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

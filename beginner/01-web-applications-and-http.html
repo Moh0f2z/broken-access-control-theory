@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Applications and HTTP · Broken Access Control Academy</title>
+<meta name="description" content="The client-server trust boundary, HTTP messages, methods, status codes, headers, cookies, and why the client is never trusted.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html" class="active" aria-current="page">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Beginner Path</span><span>/</span><span aria-current="page">Web Applications and HTTP</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Web Applications and HTTP</h1>
+<blockquote>
+<p><strong>Level:</strong> Beginner · <strong>Time:</strong> 30 minutes · <strong>Prerequisite:</strong> none.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>A web application is two programs exchanging messages. The browser asks; the server decides. <strong>The client is never trusted to make a security decision.</strong></p>
+<p>Everything in this course happens at that boundary. An attacker controls the request. The server must decide, on its own, whether the request is allowed.</p>
+<h2>Two programs talking</h2>
+<p>A web application has at least two parts:</p>
+<ul>
+<li><strong>The client</strong>, usually a browser, which displays the interface and sends requests.</li>
+<li><strong>The server</strong>, which runs the application, applies policy, and stores data.</li>
+</ul>
+<p>The client and server may run on the same machine during development, but they communicate as if they were far apart. The browser sends a <strong>request</strong>; the server sends a <strong>response</strong>.</p>
+<p>The important security idea is asymmetry:</p>
+<ul>
+<li>The client can choose what to send.</li>
+<li>The server must choose what to trust.</li>
+<li>Any decision that protects data must be made on the server.</li>
+</ul>
+<p>A hidden button, a disabled field, or a client-side redirect is a usability feature, not a control. If the server accepts the request, the action happens.</p>
+<h3>Front end, back end, and API</h3>
+<p>The <strong>back end</strong> is the application that runs on the server. An <strong>API</strong> (application programming interface) is the contract between client and server: a set of addresses, methods, inputs, and response formats.</p>
+<p>An API may serve a browser, a mobile app, a partner integration, or an attacker with a request tool. The server cannot tell whether a request came from “the official UI.” It can only inspect the request and apply its policy.</p>
+<h2>HTTP and HTTPS</h2>
+<p><strong>HTTP</strong> (HyperText Transfer Protocol) is the language of requests and responses. <strong>HTTPS</strong> is HTTP carried inside TLS, which encrypts the connection and authenticates the server&#39;s certificate.</p>
+<p>HTTPS protects data in transit. It does <strong>not</strong> fix broken authorization. A request over HTTPS can still ask for another user&#39;s record and receive it. Encryption protects the channel; authorization protects the object.</p>
+<h2>Anatomy of a request</h2>
+<p>An HTTP request has four parts:</p>
+<ol>
+<li><strong>Request line:</strong> the method, the path, and the protocol version.</li>
+<li><strong>Headers:</strong> metadata such as the host, accepted formats, cookies, and credentials.</li>
+<li><strong>A blank line:</strong> separates headers from the body.</li>
+<li><strong>Body:</strong> optional data, common with POST, PUT, and PATCH.</li>
+</ol>
+<p>The request line answers “what does the caller want?” The headers answer “who is calling, and in what context?” The body carries data for the action.</p>
+<p>A response has a similar shape:</p>
+<ul>
+<li>A <strong>status line</strong> with a three-digit status and a reason phrase.</li>
+<li><strong>Response headers</strong> describing the body, caching, cookies, and security policy.</li>
+<li>An optional <strong>body</strong> containing the result.</li>
+</ul>
+<h2>Methods</h2>
+<p>A method states the intended operation. It is a convention enforced by the application, not a security boundary by itself.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Typical meaning</th>
+<th>Safe to repeat?</th>
+<th>Usually has a body?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td>Read a resource</td>
+<td>Yes; should not change state</td>
+<td>Rarely</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>Create or trigger an action</td>
+<td>No; may create duplicates</td>
+<td>Often</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td>Replace a resource</td>
+<td>Yes, if implemented correctly</td>
+<td>Often</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td>Partially update</td>
+<td>Not necessarily</td>
+<td>Often</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>Remove a resource</td>
+<td>Yes; deleting twice is usually harmless</td>
+<td>Rarely</td>
+</tr>
+<tr>
+<td>HEAD</td>
+<td>Same as GET without the body</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>OPTIONS</td>
+<td>Ask which methods are allowed</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody></table>
+<p>Two mistakes recur in authorization bugs:</p>
+<ul>
+<li>Assuming only GET needs a permission check, while POST, PUT, or DELETE reach the same data through a different route.</li>
+<li>Treating GET as automatically safe when the endpoint actually changes state.</li>
+</ul>
+<p>A method is not a permission. The server must authorize the action, not the verb.</p>
+<h2>Status codes</h2>
+<p>The first digit groups the result:</p>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Meaning</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1xx</td>
+<td>Informational</td>
+<td>100 Continue</td>
+</tr>
+<tr>
+<td>2xx</td>
+<td>Success</td>
+<td>200 OK, 201 Created, 204 No Content</td>
+</tr>
+<tr>
+<td>3xx</td>
+<td>Redirection</td>
+<td>301 Moved Permanently, 304 Not Modified</td>
+</tr>
+<tr>
+<td>4xx</td>
+<td>Client error</td>
+<td>400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found</td>
+</tr>
+<tr>
+<td>5xx</td>
+<td>Server error</td>
+<td>500 Internal Server Error</td>
+</tr>
+</tbody></table>
+<p>Two distinctions matter constantly in access-control testing:</p>
+<ul>
+<li><strong>401 Unauthorized</strong> actually means <em>unauthenticated</em>. The server does not know who you are, or the credentials are missing or invalid.</li>
+<li><strong>403 Forbidden</strong> means the server knows who you are but refuses the action.</li>
+</ul>
+<p>A 404 is sometimes returned deliberately instead of 403 to avoid revealing that another user&#39;s object exists. That can be a defensible design choice, but it means you cannot judge authorization from the status alone. Compare the behavior of two accounts, not just the number.</p>
+<h2>Headers</h2>
+<p>Headers carry metadata. Common request headers include:</p>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Host</td>
+<td>Which virtual host the client wants</td>
+</tr>
+<tr>
+<td>Cookie</td>
+<td>Stored name/value pairs sent back to the server</td>
+</tr>
+<tr>
+<td>Content-Type</td>
+<td>Format of the request body</td>
+</tr>
+<tr>
+<td>Accept</td>
+<td>Formats the client can handle</td>
+</tr>
+<tr>
+<td>User-Agent</td>
+<td>Client software description</td>
+</tr>
+<tr>
+<td>Origin</td>
+<td>Origin that initiated a browser request</td>
+</tr>
+</tbody></table>
+<p>Common response headers include:</p>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Content-Type</td>
+<td>Format of the response body</td>
+</tr>
+<tr>
+<td>Set-Cookie</td>
+<td>Asks the browser to store a cookie</td>
+</tr>
+<tr>
+<td>Location</td>
+<td>Redirect target</td>
+</tr>
+<tr>
+<td>Cache-Control</td>
+<td>Caching rules</td>
+</tr>
+<tr>
+<td>Content-Security-Policy</td>
+<td>Restricts what the page may load or execute</td>
+</tr>
+</tbody></table>
+<p>Headers are input. They can influence routing, identity, caching, and content negotiation. A server that trusts an identity header from the public internet has turned a header into an authentication bypass. A server that trusts a client-supplied tenant header has turned routing metadata into a tenant boundary failure.</p>
+<h2>Cookies and sessions</h2>
+<p>HTTP is stateless: each request is independent. To remember a logged-in user, the server gives the browser a <strong>cookie</strong>, a small name/value pair. The browser sends it automatically on later requests to the same site.</p>
+<p>A <strong>session</strong> is the server-side record associated with a session identifier. The cookie carries the identifier, not necessarily the user&#39;s identity. The server maps the identifier to an authenticated principal.</p>
+<p>Good session cookies are:</p>
+<ul>
+<li><strong>Secure</strong>, so they are sent only over HTTPS.</li>
+<li><strong>HttpOnly</strong>, so page scripts cannot read them.</li>
+<li><strong>SameSite</strong>, to reduce cross-site request forgery.</li>
+<li><strong>Random and unguessable.</strong></li>
+<li><strong>Invalidated</strong> on logout, password change, and privilege changes.</li>
+</ul>
+<p>A cookie is client-side storage. Its value can be replayed if stolen. The server must validate the session on every request and enforce authorization after resolving the user.</p>
+<h2>JSON and API data</h2>
+<p><strong>REST</strong> is a style for designing APIs around resources. Addresses identify resources, methods describe operations, and representations (usually JSON) carry the data.</p>
+<p>JSON is a data format, not a security control. Servers parse it into values, and parser behavior on duplicate keys or wrong types can be security-relevant. Two layers that read the same JSON differently can disagree about which value was authorized.</p>
+<h2>What the browser sends</h2>
+<p>A tester does not begin with a malicious input. They begin by reading the request and asking: <strong>which parts of this input does the application trust?</strong></p>
+<p>Open the browser developer tools, choose the Network panel, and inspect:</p>
+<ul>
+<li>The <strong>method</strong> and <strong>address</strong>.</li>
+<li>The <strong>request headers</strong>, including Cookie or Authorization.</li>
+<li>The <strong>request body</strong>, if any.</li>
+<li>The <strong>status</strong>.</li>
+<li>The <strong>response headers</strong> and <strong>response body</strong>.</li>
+</ul>
+<p>This is the same information an interception proxy shows. The browser is enough for the first lessons; a proxy becomes valuable when you need to replay, edit, and compare requests systematically.</p>
+<h2>The trust boundary</h2>
+<p>The most important diagram in web security is not a network diagram. It is a line between “data the client controls” and “decisions the server makes.”</p>
+<p>On the client side:</p>
+<ul>
+<li>Addresses, methods, headers, cookies, and bodies.</li>
+<li>Hidden fields, disabled buttons, and client-side validation.</li>
+<li>Any value that can be edited before the request is sent.</li>
+</ul>
+<p>On the server side:</p>
+<ul>
+<li>The authenticated principal.</li>
+<li>The policy decision.</li>
+<li>The object lookup and ownership check.</li>
+<li>The state transition and side effect.</li>
+<li>The response shape.</li>
+</ul>
+<p>If a security decision crosses that line and is made on the client, it is not a decision. It is a suggestion.</p>
+<h2>Knowledge check</h2>
+<ol>
+<li>Which part of an HTTP message tells the server the requested resource?</li>
+<li>What is the difference between 401 and 403?</li>
+<li>Why is a cookie not the same thing as a session?</li>
+<li>Why can HTTPS not prevent an IDOR vulnerability?</li>
+<li>What does it mean to say that the client is untrusted?</li>
+<li>Which HTTP method would you expect for creating an order, and why?</li>
+<li>What is the security relevance of the Authorization header?</li>
+<li>Why is a hidden button not an authorization control?</li>
+</ol>
+<p>Next: <a href="02-authentication-vs-authorization.html">Authentication vs Authorization</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="../start/learning-path.html"><span>Previous</span><strong>Learning Path</strong></a><a class="pager-link next" href="02-authentication-vs-authorization.html"><span>Next</span><strong>Authentication vs Authorization</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

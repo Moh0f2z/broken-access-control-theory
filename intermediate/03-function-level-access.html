@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function-Level Access Control and Privilege Escalation · Broken Access Control Academy</title>
+<meta name="description" content="Vertical and horizontal escalation, admin surfaces, role assignment, self-escalation, and testing the function matrix.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html" class="active" aria-current="page">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Intermediate Path</span><span>/</span><span aria-current="page">Function-Level Access Control and Privilege Escalation</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Function-Level Access Control and Privilege Escalation</h1>
+<blockquote>
+<p><strong>Level:</strong> Intermediate · <strong>Time:</strong> 45 minutes · <strong>Prerequisite:</strong> <a href="01-object-authorization.html">Object-Level Authorization</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p><strong>Function-level access control</strong> answers a different question from object-level access control:</p>
+<ul>
+<li>Object-level: may this caller act on <strong>this object</strong>?</li>
+<li>Function-level: may this caller perform <strong>this function at all</strong>?</li>
+</ul>
+<p>A system needs both. A user may be allowed to edit their own profile but not to call the admin role-change function. A support agent may be allowed to view orders but not to issue refunds. A tenant administrator may manage users in their tenant but not in another tenant.</p>
+<p><strong>Privilege escalation</strong> is what happens when a caller gains a function or object capability they should not have. Vertical escalation moves to a higher role; horizontal escalation moves to another user&#39;s resources at the same role.</p>
+<h2>Vertical escalation</h2>
+<p>Vertical escalation means performing a function reserved for a more privileged role.</p>
+<p>Common patterns:</p>
+<ul>
+<li>An administrative page or API route lacks a role check.</li>
+<li>The check exists on the UI route but not the API route.</li>
+<li>The check exists on the current API version but not an older one.</li>
+<li>The check uses a path prefix that can be bypassed by case, encoding, or a trailing character.</li>
+<li>The check trusts a role value from the request.</li>
+<li>The check allows a default role when the role is missing.</li>
+<li>A support function is available to every authenticated user.</li>
+<li>A batch or export function is less protected than the single-item function.</li>
+</ul>
+<p>The failure is usually a missing or inconsistent function check, not a flaw in the role model.</p>
+<h2>Horizontal escalation</h2>
+<p>Horizontal escalation means acting on another user&#39;s object while staying at the same privilege level.</p>
+<p>Examples:</p>
+<ul>
+<li>Alice reads Bob&#39;s order.</li>
+<li>Alice updates Bob&#39;s document.</li>
+<li>Alice deletes Bob&#39;s comment.</li>
+<li>Alice transfers Bob&#39;s project.</li>
+<li>Alice exports Bob&#39;s report.</li>
+</ul>
+<p>This is the object-level failure covered in the previous lessons. It becomes a privilege escalation when the object carries authority: ownership, approval, payment, or administrative scope.</p>
+<h2>The function matrix</h2>
+<p>Build a matrix of roles and functions:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Anonymous</th>
+<th>User</th>
+<th>Support</th>
+<th>Admin</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Read own profile</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Read any profile</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Change own password</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Change another user&#39;s role</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Refund an order</td>
+<td>No</td>
+<td>No</td>
+<td>Limited</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Export tenant data</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Delete a tenant</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Owner only</td>
+</tr>
+</tbody></table>
+<p>The matrix is a hypothesis. Test each cell with a real account and record the actual behavior. Compare the actual result with the intended policy.</p>
+<h2>Admin surfaces</h2>
+<p>Administrative functions are often exposed through:</p>
+<ul>
+<li>A separate admin path.</li>
+<li>A separate subdomain.</li>
+<li>A mobile or partner API.</li>
+<li>A GraphQL mutation.</li>
+<li>A batch or import/export endpoint.</li>
+<li>A background job trigger.</li>
+<li>A feature flag or debug route.</li>
+</ul>
+<p>Do not assume the admin surface is only the page linked in the UI. Enumerate routes, versions, and functions from the client, documentation, and error messages. Then test each with a lower-privilege account.</p>
+<p>A hidden admin route is still an admin route. Security by obscurity is not a function-level control.</p>
+<h2>Role assignment</h2>
+<p>Role assignment is a high-risk function because it changes the policy itself.</p>
+<p>Test:</p>
+<ul>
+<li>Can a user change their own role?</li>
+<li>Can a user change another user&#39;s role?</li>
+<li>Can a manager assign a role equal to or higher than their own?</li>
+<li>Can a tenant administrator assign a platform administrator role?</li>
+<li>Can a role be assigned through mass assignment on a profile update?</li>
+<li>Can a role be inherited through a team, group, or invitation?</li>
+<li>Can an invitation be replayed or escalated?</li>
+<li>Can the last administrator be removed or demoted?</li>
+</ul>
+<p>A role change should be authorized against:</p>
+<ul>
+<li>The actor&#39;s role.</li>
+<li>The target user.</li>
+<li>The target role.</li>
+<li>The tenant or scope.</li>
+<li>The current state (last admin, pending invitation, separation of duties).</li>
+</ul>
+<p>A common bug is checking that the actor is an administrator but not checking <strong>which</strong> role they may assign. An administrator in one tenant should not be able to grant a platform-wide role.</p>
+<h2>Self-escalation</h2>
+<p>Self-escalation is a special case: the caller changes their own privileges.</p>
+<p>Examples:</p>
+<ul>
+<li>A profile update accepts a role field.</li>
+<li>A team owner can promote themselves to a higher plan role.</li>
+<li>A user can add themselves to an admin group.</li>
+<li>A user can accept an invitation intended for another identity.</li>
+<li>A user can modify a signed claim or a trusted header.</li>
+</ul>
+<p>The defense is to separate “fields a user may edit about themselves” from “fields that affect authorization.” Role, owner, tenant, plan, and status should not be writable through a general profile update.</p>
+<h2>Method and route variants</h2>
+<p>Function-level checks are often applied to one route variant and forgotten on another:</p>
+<ul>
+<li>GET is checked; POST is not.</li>
+<li>The current version is checked; the deprecated version is not.</li>
+<li>The UI route is checked; the API route is not.</li>
+<li>The single-item route is checked; the batch route is not.</li>
+<li>The nested route is checked; the flat route is not.</li>
+<li>The normal path is checked; the encoded or trailing-slash path is not.</li>
+</ul>
+<p>Test every variant that reaches the same function. The policy should be attached to the function, not to one address.</p>
+<h2>UI-only controls</h2>
+<p>A hidden button, a disabled field, or a client-side redirect is not a function-level control.</p>
+<p>The tester should:</p>
+<ol>
+<li>Identify the action the UI performs.</li>
+<li>Capture the request.</li>
+<li>Replay it with a lower-privilege account.</li>
+<li>Check whether the server enforces the role.</li>
+</ol>
+<p>If the server accepts the request, the UI control is cosmetic.</p>
+<h2>Separation of duties</h2>
+<p>Some functions require more than one condition:</p>
+<ul>
+<li>A refund may require a finance role and an order in a refundable state.</li>
+<li>A role change may require an administrator and a second approver.</li>
+<li>A payment may require a limit check and a risk check.</li>
+<li>A data export may require a purpose and a retention policy.</li>
+</ul>
+<p>These are function-level and context-level policies. A single role check is not enough if the business rule requires two people, a limit, or a state.</p>
+<h2>Testing method</h2>
+<ol>
+<li>Enumerate every function from the UI, documentation, and observed requests.</li>
+<li>Classify each function by role and scope.</li>
+<li>Create accounts for each role you are authorized to use.</li>
+<li>Capture a legitimate request for the highest-privilege account.</li>
+<li>Replay it with the lowest-privilege account.</li>
+<li>Change one element at a time: method, path, version, body role, tenant.</li>
+<li>Compare status, body, and side effects.</li>
+<li>Test self-escalation separately.</li>
+<li>Record the expected policy and the actual result.</li>
+</ol>
+<p>Do not test privilege escalation on accounts or systems you do not have permission to use. Use fictional or provided accounts.</p>
+<h2>Remediation</h2>
+<ul>
+<li><strong>Deny by default:</strong> every function is protected unless explicitly public.</li>
+<li><strong>Centralize function policy:</strong> one definition per action, shared across routes and versions.</li>
+<li><strong>Check the role on the server</strong>, from trusted data.</li>
+<li><strong>Check the scope:</strong> which tenant, which target, which role may be assigned.</li>
+<li><strong>Separate editable profile fields from authorization fields.</strong></li>
+<li><strong>Apply the policy to every method, version, and route variant.</strong></li>
+<li><strong>Protect batch and export functions like their single-item equivalents.</strong></li>
+<li><strong>Audit role changes and administrative actions.</strong></li>
+<li><strong>Test the negative path for every role and function.</strong></li>
+</ul>
+<h2>Knowledge check</h2>
+<ol>
+<li>What question does function-level access control answer?</li>
+<li>What is the difference between vertical and horizontal escalation?</li>
+<li>Why is a hidden admin route not protected?</li>
+<li>Why is checking that the actor is an administrator insufficient for role assignment?</li>
+<li>What is self-escalation?</li>
+<li>Why do method and version variants matter?</li>
+<li>What is separation of duties?</li>
+<li>What belongs in a role-function matrix?</li>
+</ol>
+<p>Next: <a href="04-mass-assignment.html">Mass Assignment</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="02-identifier-ambiguity.html"><span>Previous</span><strong>Identifier Ambiguity and Parser Differentials</strong></a><a class="pager-link next" href="04-mass-assignment.html"><span>Next</span><strong>Mass Assignment and Property-Level Authorization</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access Control Models · Broken Access Control Academy</title>
+<meta name="description" content="DAC, MAC, RBAC, ABAC, ReBAC, ownership, and multi-tenant authorization: how each model works and how each fails.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html" class="active" aria-current="page">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Beginner Path</span><span>/</span><span aria-current="page">Access Control Models</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Access Control Models</h1>
+<blockquote>
+<p><strong>Level:</strong> Beginner · <strong>Time:</strong> 45 minutes · <strong>Prerequisite:</strong> <a href="02-authentication-vs-authorization.html">Authentication vs Authorization</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>An <strong>access control model</strong> is a rule for deciding who may do what. Most authorization bugs are not caused by choosing an unusual model. They are caused by implementing the chosen model inconsistently, or by checking one part of it and assuming the rest.</p>
+<p>A model is a map. The bug is usually a place where the map and the territory disagree.</p>
+<h2>The seven models in this course</h2>
+<ol>
+<li>Discretionary access control (DAC).</li>
+<li>Mandatory access control (MAC).</li>
+<li>Role-based access control (RBAC).</li>
+<li>Attribute-based access control (ABAC).</li>
+<li>Relationship-based access control (ReBAC).</li>
+<li>Ownership-based authorization.</li>
+<li>Multi-tenant authorization.</li>
+</ol>
+<p>Real systems combine several. A SaaS product might use RBAC for functions, ownership for objects, ReBAC for shared documents, and a tenant boundary for isolation. Each combination adds a place where the policy can be applied to the wrong thing.</p>
+<h2>Discretionary access control</h2>
+<p><strong>How it works.</strong> The owner of a resource decides who else may access it. The classic example is a file whose owner grants read permission to another user or group.</p>
+<p><strong>Real-world example.</strong> Shared documents where the creator clicks “Share” and adds a colleague as viewer or editor.</p>
+<p><strong>Advantages.</strong> Flexible; users can collaborate without an administrator; intuitive for personal content.</p>
+<p><strong>Disadvantages.</strong> Users may grant access too broadly; revocation is difficult when sharing is transitive; the system must track per-object grants reliably.</p>
+<p><strong>Typical failures:</strong></p>
+<ul>
+<li>Trusting a client-supplied owner identifier when creating or transferring a resource.</li>
+<li>Checking the owner on read but not on share or transfer.</li>
+<li>Allowing the recipient of a share to re-share beyond policy.</li>
+<li>Treating a share link as authorization for every endpoint that mentions the object.</li>
+</ul>
+<p><strong>How testers evaluate it.</strong> Map every object to its owner. Attempt to read, update, delete, share, and transfer as a non-owner. Check whether the share endpoint validates both the target and the caller. Inspect whether ownership can be changed through mass assignment.</p>
+<h2>Mandatory access control</h2>
+<p><strong>How it works.</strong> A central authority assigns classification labels to subjects and objects. Access is granted only when the subject&#39;s clearance dominates the object&#39;s label. Users cannot override the policy.</p>
+<p><strong>Real-world example.</strong> Government or military systems with public, secret, and top-secret labels; a hospital system separating normal and restricted patient records.</p>
+<p><strong>Advantages.</strong> Strong and centrally enforced; resistant to user error; supports information-flow rules.</p>
+<p><strong>Disadvantages.</strong> Rigid; administration is expensive; over-classification reduces usability; implementing “no read up, no write down” correctly is hard.</p>
+<p><strong>Typical failures:</strong></p>
+<ul>
+<li>Comparing labels as strings when the order is not lexicographic.</li>
+<li>Forgetting to reclassify derived data, such as a report that contains secret rows.</li>
+<li>Letting an administrator bypass the model without an audited break-glass path.</li>
+</ul>
+<p><strong>How testers evaluate it.</strong> Identify the label hierarchy and the subject clearance. Pay special attention to derived resources. A user may be allowed to read ten public records but not allowed to infer a secret from their aggregate.</p>
+<h2>Role-based access control</h2>
+<p><strong>How it works.</strong> Permissions are assigned to roles; users are assigned to roles. The server checks whether the user&#39;s role includes the required permission for an action.</p>
+<p><strong>Real-world example.</strong> A SaaS product with Viewer, Member, Manager, and Admin roles. An e-commerce back office with Support, Finance, and Administrator.</p>
+<p><strong>Advantages.</strong> Simple to explain and audit; maps to job functions; reduces per-user configuration; works well with a centralized access-control layer.</p>
+<p><strong>Typical failures:</strong></p>
+<ul>
+<li>Checking a role name supplied in the request body.</li>
+<li>Protecting one route variant but not its aliases.</li>
+<li>Allowing users to assign roles to themselves.</li>
+<li>Granting admin as a default when the role is missing.</li>
+<li>Failing open on an unknown role.</li>
+<li>Checking the role but not the object.</li>
+</ul>
+<p><strong>How testers evaluate it.</strong> Enumerate every role and every function. Compare the lowest-privilege account with the highest. Try each function with the lower role, including alternate methods, paths, and versions. Then try to modify your own role.</p>
+<p>RBAC answers “may this role perform this function?” It does not answer “may this user act on this object?” A complete system needs both.</p>
+<h2>Attribute-based access control</h2>
+<p><strong>How it works.</strong> A policy evaluates attributes of the subject, resource, action, and environment. A rule might say: “A support agent may read an order only during business hours, only for customers in their region, and only when the order is not marked legal-hold.”</p>
+<p><strong>Real-world example.</strong> A bank permitting a transaction only when the customer, account, amount, country, and device risk satisfy a policy.</p>
+<p><strong>Advantages.</strong> Expressive; handles context; avoids role explosion; can centralize complex rules.</p>
+<p><strong>Disadvantages.</strong> Hard to reason about and test; policy bugs are subtle; input attributes can be attacker-controlled; performance and observability costs.</p>
+<p><strong>Typical failures:</strong></p>
+<ul>
+<li>Using an attribute the client controls, such as a department in a request body.</li>
+<li>Evaluating only some attributes and assuming the rest.</li>
+<li>A policy engine that fails open on an error.</li>
+<li>Inconsistent attribute sources between services.</li>
+<li>Stale attributes cached in a token.</li>
+</ul>
+<p><strong>How testers evaluate it.</strong> List every attribute in the policy. For each, determine whether the client can influence it. Change one attribute at a time and observe. Test missing, null, empty, array, and object values. Verify that a policy-engine error denies rather than allows.</p>
+<h2>Relationship-based access control</h2>
+<p><strong>How it works.</strong> Authorization follows relationships in a graph: owner, editor, viewer, parent, member, guardian. Access is derived from a path, such as “Alice is an editor of project 5, and document 7 belongs to project 5.”</p>
+<p><strong>Advantages.</strong> Natural for collaboration and hierarchies; supports inheritance; avoids duplicating grants.</p>
+<p><strong>Disadvantages.</strong> Graph queries are harder to optimize; relationship changes must invalidate cached decisions; cycles and orphaned objects cause surprises.</p>
+<p><strong>Typical failures:</strong></p>
+<ul>
+<li>Checking a direct relationship but ignoring inherited access.</li>
+<li>Allowing a relationship to be created without permission.</li>
+<li>Failing to remove derived access when a parent changes.</li>
+<li>Path confusion: treating an object from tenant A as a child of tenant B.</li>
+</ul>
+<p><strong>How testers evaluate it.</strong> Draw the graph. Try to create a relationship you should not be able to create, then use it. Move an object between parents. Test revocation: after removing a membership, does the old path still work? Test nested resources with mismatched parent and child identifiers.</p>
+<h2>Ownership-based authorization</h2>
+<p>Ownership is a small, common policy: the authenticated user must equal the resource&#39;s owner identifier. It is often combined with an admin override.</p>
+<p><strong>Advantages.</strong> Easy to understand; directly addresses BOLA; efficient.</p>
+<p><strong>Disadvantages.</strong> Not sufficient for shared resources; ownership can be transferred; nested objects may have different owners; administrative overrides need a separate policy.</p>
+<p><strong>Typical failures:</strong></p>
+<ul>
+<li>Checking the owner on the parent but not the child.</li>
+<li>Using the wrong ownership field, such as a creator instead of a current owner.</li>
+<li>Allowing ownership transfer without checking both the current and target owner.</li>
+<li>Checking ownership after returning data, or not at all.</li>
+<li>Leaking owner-only fields through a shared response.</li>
+</ul>
+<h2>Multi-tenant authorization</h2>
+<p><strong>How it works.</strong> Every record belongs to a tenant (organization, workspace, account). A request is scoped to the authenticated user&#39;s tenant, and every query includes that tenant. Cross-tenant access is denied even if the user has the right role in their own tenant.</p>
+<p><strong>Real-world example.</strong> A payroll platform where each company&#39;s employees and payroll runs are isolated, even though all tenants share the same database.</p>
+<p><strong>Advantages.</strong> One deployment serves many customers; efficient resource use; a clear data boundary when enforced consistently.</p>
+<p><strong>Disadvantages.</strong> Every query must carry the tenant; a single missing filter leaks data; shared reference data complicates the model; tenant switching must be authenticated.</p>
+<p><strong>Typical failures:</strong></p>
+<ul>
+<li>Using a tenant identifier from a request header or body.</li>
+<li>Looking up an object by global identifier and forgetting the tenant predicate.</li>
+<li>Allowing a user to switch tenants by changing a parameter.</li>
+<li>Trusting a service-to-service header from the public internet.</li>
+<li>Aggregating across tenants in reports or exports.</li>
+</ul>
+<p><strong>How testers evaluate it.</strong> Create two tenants you control. Capture equivalent objects in each. Substitute the other tenant&#39;s identifier into every location: path, query, body, header, nested object. Test list, detail, update, delete, export, and report endpoints. Check whether a tenant administrator in one tenant can act in another.</p>
+<h2>How the models combine</h2>
+<p>A realistic policy might be:</p>
+<blockquote>
+<p>An authenticated member of tenant T may read document D if D belongs to a project in T and the member is the project owner, an editor, or a tenant administrator.</p>
+</blockquote>
+<p>This single sentence uses:</p>
+<ul>
+<li>Authentication (member).</li>
+<li>Multi-tenancy (T).</li>
+<li>ReBAC (project membership).</li>
+<li>Ownership (project owner).</li>
+<li>RBAC (tenant administrator).</li>
+</ul>
+<p>A tester must verify each clause. A bug in any one of them can expose the document, even if the other clauses are correct.</p>
+<p>The most common architectural mistake is to check the first clause and stop. “The user is authenticated” is not authorization. “The user is an admin” is not object authorization. “The user is in the tenant” is not ownership authorization.</p>
+<h2>Choosing a model</h2>
+<p>There is no universally correct model. The right choice depends on:</p>
+<ul>
+<li><strong>How many users and resources</strong> the system has.</li>
+<li><strong>How often permissions change.</strong></li>
+<li><strong>Whether sharing is common.</strong></li>
+<li><strong>Whether context matters</strong> (time, location, risk).</li>
+<li><strong>How much audit and compliance</strong> is required.</li>
+</ul>
+<p>A simple system may need only ownership and a role check. A complex collaboration platform may need ReBAC plus ABAC. The model matters less than applying it consistently to every action on every object.</p>
+<h2>Knowledge check</h2>
+<ol>
+<li>What is the difference between DAC and MAC?</li>
+<li>What question does RBAC answer, and what question does it not answer?</li>
+<li>Why can an ABAC policy fail open?</li>
+<li>What is a relationship path, and why can revocation be hard?</li>
+<li>Why is ownership not sufficient for shared resources?</li>
+<li>What is the first rule of multi-tenant authorization?</li>
+<li>Why is “the user is authenticated” not an authorization decision?</li>
+<li>Give an example of a policy that combines three models.</li>
+</ol>
+<p>Next: <a href="04-broken-access-control.html">Broken Access Control</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="02-authentication-vs-authorization.html"><span>Previous</span><strong>Authentication vs Authorization</strong></a><a class="pager-link next" href="04-broken-access-control.html"><span>Next</span><strong>Broken Access Control</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

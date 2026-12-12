@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Path · Broken Access Control Academy</title>
+<meta name="description" content="Choose a study sequence based on your background and goals.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html" class="active" aria-current="page">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Start Here</span><span>/</span><span aria-current="page">Learning Path</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Learning Path</h1>
+<p>The course is designed to be read in order, but different backgrounds need different entry points. Use the self-check below to choose a path.</p>
+<h2>Self-check</h2>
+<p>Answer these questions honestly:</p>
+<ol>
+<li>Can you explain the difference between a 401 and a 403 response?</li>
+<li>Can you describe what a session cookie represents?</li>
+<li>Do you know the difference between a role and an object owner?</li>
+<li>Have you ever tested whether one user can read another user&#39;s record?</li>
+<li>Can you explain why hiding a button in the UI is not an authorization control?</li>
+<li>Do you know what a business invariant is?</li>
+</ol>
+<p>If you answered “no” to two or more of questions 1–3, start with the <strong>Beginner path</strong>.</p>
+<p>If you answered “yes” to questions 1–3 but “no” to question 4 or 5, start with the <strong>Intermediate path</strong>.</p>
+<p>If you are comfortable with object-level access and want to focus on logic, start with the <strong>Advanced path</strong>.</p>
+<p>If you are an instructor or are preparing to teach, read the <strong>Beginner path</strong> first, then the <a href="../teaching/instructor-guide.html">Instructor Guide</a>.</p>
+<h2>Beginner path</h2>
+<p><strong>Goal:</strong> build the vocabulary and mental model.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Lesson</th>
+<th>Focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></td>
+<td>The request, the response, and the trust boundary</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></td>
+<td>Identity, sessions, roles, and the 401/403 distinction</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="../beginner/03-access-control-models.html">Access Control Models</a></td>
+<td>DAC, MAC, RBAC, ABAC, ReBAC, ownership, tenancy</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></td>
+<td>The family of failures and why they happen</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></td>
+<td>Object references and object-level authorization</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></td>
+<td>Reading a request like a tester</td>
+</tr>
+</tbody></table>
+<p><strong>Suggested pace:</strong> two lessons per week, with the knowledge-check questions written out after each lesson.</p>
+<p><strong>Outcome:</strong> you can describe an authorization decision in terms of caller, action, object, policy, and state.</p>
+<h2>Intermediate path</h2>
+<p><strong>Goal:</strong> learn to test object and function boundaries systematically.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Lesson</th>
+<th>Focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></td>
+<td>Testing every reference and every object shape</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></td>
+<td>Normalization, encoding, type, and duplicate-input gaps</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="../intermediate/03-function-level-access.html">Function-Level Access Control</a></td>
+<td>Admin functions, role assignment, and vertical escalation</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="../intermediate/04-mass-assignment.html">Mass Assignment</a></td>
+<td>Over-posting and property-level authorization</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="../intermediate/05-tenant-boundaries.html">Tenant and Aggregate Boundaries</a></td>
+<td>Cross-tenant, parent-child, and report/export scope</td>
+</tr>
+</tbody></table>
+<p><strong>Suggested pace:</strong> one lesson per week, plus one scenario brief and one workbook exercise per lesson.</p>
+<p><strong>Outcome:</strong> you can build an authorization test matrix for an object type and explain each gap in terms of the policy that should have run.</p>
+<h2>Advanced path</h2>
+<p><strong>Goal:</strong> analyze business logic as an authorization problem.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Lesson</th>
+<th>Focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></td>
+<td>Invariants, state machines, and out-of-order actions</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></td>
+<td>Trusted numbers and financial consistency</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></td>
+<td>Concurrency and check-then-act failures</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></td>
+<td>Counter abuse, partial failure, and rollback</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></td>
+<td>Feature interactions and composed impact</td>
+</tr>
+</tbody></table>
+<p><strong>Suggested pace:</strong> one lesson per week, with the capstone in the <a href="../teaching/student-workbook.html">Student Workbook</a> spread across the final two weeks.</p>
+<p><strong>Outcome:</strong> you can model a business rule, identify the state or sequence that violates it, and propose a server-side control that makes the violation impossible.</p>
+<h2>Methodology and remediation</h2>
+<p>After the path that matches your role, read:</p>
+<ul>
+<li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a> — how to test safely and reproducibly.</li>
+<li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a> — how to turn an observation into a finding.</li>
+<li><a href="../remediation/secure-design.html">Secure Design and Remediation</a> — how to remove the class of failure.</li>
+</ul>
+<h2>Suggested study plans</h2>
+<h3>Eight-week foundation</h3>
+<ul>
+<li>Weeks 1–3: Beginner path.</li>
+<li>Weeks 4–6: Intermediate path.</li>
+<li>Week 7: Methodology.</li>
+<li>Week 8: Remediation and capstone.</li>
+</ul>
+<h3>Four-week intensive</h3>
+<ul>
+<li>Week 1: Beginner lessons 1–4.</li>
+<li>Week 2: Beginner lessons 5–6 and Intermediate lessons 1–2.</li>
+<li>Week 3: Intermediate lessons 3–5 and Advanced lessons 1–2.</li>
+<li>Week 4: Advanced lessons 3–5, methodology, and capstone.</li>
+</ul>
+<h3>Self-study for developers</h3>
+<ul>
+<li>Read the Beginner path quickly for vocabulary.</li>
+<li>Focus on Intermediate lesson 4 (mass assignment), Advanced lessons 1–4, and Remediation.</li>
+<li>Use the workbook exercises to review your own application&#39;s authorization decisions.</li>
+</ul>
+<h2>Assessment</h2>
+<p>The course uses three levels of assessment:</p>
+<ol>
+<li><strong>Knowledge checks</strong> at the end of each lesson: recall and explanation.</li>
+<li><strong>Workbook exercises</strong>: analysis of a described scenario, with a written policy recommendation.</li>
+<li><strong>Capstone</strong>: a full assessment of a fictional multi-tenant application, including an authorization matrix, three findings, impact statements, and remediation advice.</li>
+</ol>
+<p>The instructor guide contains a rubric for each level.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="course-introduction.html"><span>Previous</span><strong>Course Introduction</strong></a><a class="pager-link next" href="../beginner/01-web-applications-and-http.html"><span>Next</span><strong>Web Applications and HTTP</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

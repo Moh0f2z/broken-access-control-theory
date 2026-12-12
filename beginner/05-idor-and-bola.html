@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDOR and BOLA · Broken Access Control Academy</title>
+<meta name="description" content="Objects, references, direct and indirect identifiers, the UUID myth, common variants, testing, and remediation.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html" class="active" aria-current="page">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Beginner Path</span><span>/</span><span aria-current="page">IDOR and BOLA</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>IDOR and BOLA</h1>
+<blockquote>
+<p><strong>Level:</strong> Beginner · <strong>Time:</strong> 40 minutes · <strong>Prerequisite:</strong> <a href="04-broken-access-control.html">Broken Access Control</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>An application exposes a reference to an object, and the server does not verify that the caller is authorized to use that reference. The reference may be an identifier in a path, query, body, header, or nested route. The insecurity is not the reference; it is the missing object-level check.</p>
+<h2>Objects and identifiers</h2>
+<p>An <strong>object</strong> is a thing the application stores or manages: a user, message, project, document, order, invoice, wallet, or tenant.</p>
+<p>An <strong>object identifier</strong> is the value used to refer to that object. Common forms:</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Example</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sequential integer</td>
+<td>10</td>
+<td>Easy to enumerate</td>
+</tr>
+<tr>
+<td>UUID</td>
+<td>550e8400-e29b-41d4-a716-446655440000</td>
+<td>Hard to guess, still an identifier</td>
+</tr>
+<tr>
+<td>Slug</td>
+<td>alice-monthly-report</td>
+<td>Readable, sometimes predictable</td>
+</tr>
+<tr>
+<td>Composite key</td>
+<td>tenant=acme and document=7</td>
+<td>Both parts matter</td>
+</tr>
+<tr>
+<td>Nested path</td>
+<td>users/10/projects/5</td>
+<td>Parent and child identifiers</td>
+</tr>
+</tbody></table>
+<p>The server must do two separate things:</p>
+<ol>
+<li>Map the identifier to the correct record.</li>
+<li>Decide whether the caller may access that record.</li>
+</ol>
+<p>A bug occurs when the server does the first and skips the second, or applies the second to a different record.</p>
+<h2>What IDOR means</h2>
+<p><strong>IDOR</strong> stands for <strong>Insecure Direct Object Reference</strong>. The application exposes a reference to an internal object — usually an identifier in an address or body — and does not verify that the caller is authorized to use it.</p>
+<p>A direct object reference is not automatically insecure. The insecurity is the missing authorization check. The term is popular because it describes the symptom: the user can directly reference an object.</p>
+<h2>What BOLA means</h2>
+<p><strong>BOLA</strong> stands for <strong>Broken Object Level Authorization</strong>. It is the API-centric name for the same family: the API fails to enforce authorization at the level of the individual object.</p>
+<p>The terms overlap heavily. In this course:</p>
+<ul>
+<li>Use <strong>IDOR</strong> when discussing the classic “change the identifier” pattern.</li>
+<li>Use <strong>BOLA</strong> when discussing API authorization as a category, especially in REST/JSON systems.</li>
+<li>Remember that both describe an object-level authorization failure.</li>
+</ul>
+<h2>A minimal vulnerable pattern</h2>
+<p>A user profile endpoint receives an identifier, looks up the record, and returns it. The caller is authenticated. The server checks that the caller has a valid session, but it does not compare the record&#39;s owner to the caller.</p>
+<p>The result is predictable: Alice changes the identifier from her own to Bob&#39;s and receives Bob&#39;s profile, including private fields. The server returns 200, not 403, because it never made a denial decision.</p>
+<p>The missing step is an authorization decision between the lookup and the response:</p>
+<blockquote>
+<p>Does this authenticated caller have permission to read this specific record?</p>
+</blockquote>
+<p>If the answer is “the caller is authenticated,” the question was not answered.</p>
+<h2>A secure pattern</h2>
+<p>A secure design has three properties:</p>
+<ol>
+<li>The identifier is parsed strictly and rejected if invalid.</li>
+<li>The authorization check compares the <strong>fetched object&#39;s owner</strong> to the authenticated user.</li>
+<li>The response is explicitly shaped instead of returning the whole record.</li>
+</ol>
+<p>The third point matters when a record later gains an internal notes field or a password hash. An unrestricted response would leak it automatically.</p>
+<p>A centralized policy function can reject an identifier that is not the caller&#39;s before the endpoint runs, or the endpoint can load the record and check its owner immediately before use. Either way, the check must use the resolved object, not the raw identifier.</p>
+<h2>Why UUIDs do not replace authorization</h2>
+<p>A UUID makes an identifier hard to guess. It does not answer “may this user read this object?”</p>
+<p>Consider:</p>
+<ul>
+<li>The UUID is still returned to the client, so it can be copied and shared.</li>
+<li>UUIDs leak through logs, emails, exports, referrer headers, and other users.</li>
+<li>An attacker may obtain a valid UUID from a list endpoint, a search result, or a support ticket.</li>
+<li>An insider or a compromised account can use any UUID it can see.</li>
+<li>The authorization bug is the same; only the enumeration cost changes.</li>
+</ul>
+<p>Unpredictability is <strong>defense in depth</strong>, not a policy. A secure system checks the owner even when the identifier is a 128-bit random value.</p>
+<h2>Four common variants</h2>
+<h3>1. Basic object substitution</h3>
+<p>The endpoint loads by identifier and returns the record. No owner check. Alice reads Bob&#39;s user, order, or document by changing the identifier.</p>
+<h3>2. Multi-identifier filters</h3>
+<p>The request contains a list of identifiers. The policy checks the first one, but the endpoint processes the whole list. The guard and the data access disagree about which objects are in scope.</p>
+<p>This is a collection-level policy bug: the check must cover every element, not just the first.</p>
+<h3>3. Trusted identity parameters</h3>
+<p>The endpoint accepts a caller identifier from a query parameter, body field, or header instead of using the authenticated session. Alice sends Bob&#39;s identifier and receives Bob&#39;s messages.</p>
+<p>The fix is not to validate the parameter more carefully. It is to stop accepting identity from the client at all.</p>
+<h3>4. Nested resources</h3>
+<p>The route contains a parent identifier and a child identifier. The guard checks that the parent belongs to the caller, but does not check that the child belongs to the parent. Alice uses her own parent identifier with Bob&#39;s child identifier.</p>
+<p>Both relationships must be checked:</p>
+<ul>
+<li>The parent must belong to the caller.</li>
+<li>The child must belong to the parent.</li>
+<li>The child&#39;s owner must be consistent with the caller&#39;s access path.</li>
+</ul>
+<h2>Indirect references</h2>
+<p>Some applications avoid exposing database identifiers by using indirect references: a per-user mapping, a signed reference, or a random key. Indirect references can reduce enumeration, but they are not authorization.</p>
+<p>If the mapping resolves to an object without checking the caller, the object is still exposed. If the mapping is shared across users, it can be guessed or replayed. The policy must be applied after resolution.</p>
+<h2>Testing BOLA safely</h2>
+<ol>
+<li>Log in as Alice. Capture a request that returns Alice&#39;s own object.</li>
+<li>Record every identifier: path, query, body, nested parent, tenant, header.</li>
+<li>Log in as Bob. Capture the equivalent request for Bob&#39;s object.</li>
+<li>Substitute Bob&#39;s identifier into Alice&#39;s request, one at a time.</li>
+<li>Compare status, body, and side effects.</li>
+<li>Verify with a second object type to avoid a one-off anomaly.</li>
+<li>Test read, update, delete, share, transfer, approve, and export separately.</li>
+<li>Document the object, the identity, the request, and the response.</li>
+</ol>
+<p>Use fictional accounts in the scenario briefs. On a real engagement, use accounts the client has explicitly provided for testing.</p>
+<h2>Remediation</h2>
+<ul>
+<li><strong>Authorize on the resolved record</strong>, immediately before use.</li>
+<li><strong>Scope queries by owner and tenant</strong> where possible, so a forgotten check cannot return another user&#39;s row.</li>
+<li><strong>Treat lists as collections of objects</strong>: validate every element.</li>
+<li><strong>Use a shared policy function</strong> and test it against every route.</li>
+<li><strong>Never accept identity from the client</strong>: use the authenticated principal.</li>
+<li><strong>Check parent and child relationships</strong> in nested routes.</li>
+<li><strong>Shape responses explicitly</strong> to avoid leaking fields.</li>
+<li><strong>Test the negative path</strong> for every object type and action.</li>
+</ul>
+<h2>Knowledge check</h2>
+<ol>
+<li>What is an object identifier? Give three forms.</li>
+<li>What is the difference between IDOR and BOLA?</li>
+<li>Why is authentication not enough to prevent BOLA?</li>
+<li>Why does a UUID not fix BOLA?</li>
+<li>What is wrong with checking the parent identifier but not the child identifier?</li>
+<li>Why should the response shape be explicit?</li>
+<li>In the minimal vulnerable pattern, which step is missing?</li>
+<li>What would you compare between Alice&#39;s and Bob&#39;s requests?</li>
+</ol>
+<p>Next: <a href="06-http-requests.html">HTTP Requests for Security Testing</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="04-broken-access-control.html"><span>Previous</span><strong>Broken Access Control</strong></a><a class="pager-link next" href="06-http-requests.html"><span>Next</span><strong>HTTP Requests for Security Testing</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

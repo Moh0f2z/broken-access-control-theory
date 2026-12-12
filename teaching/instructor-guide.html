@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructor Guide · Broken Access Control Academy</title>
+<meta name="description" content="Sequencing, discussion prompts, exercises, assessment rubric, and how to teach access control without code.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html" class="active" aria-current="page">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Teaching</span><span>/</span><span aria-current="page">Instructor Guide</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Instructor Guide</h1>
+<blockquote>
+<p><strong>Audience:</strong> instructors, workshop facilitators, and team leads.</p>
+</blockquote>
+<h2>Teaching philosophy</h2>
+<p>Access control is a reasoning skill, not a memorization skill. Students should leave able to explain <strong>why</strong> a request is allowed or denied, not just recite a list of vulnerability names.</p>
+<p>This edition removes code deliberately. The goal is to make the authorization decision visible before implementation details get in the way. Students who understand the decision can learn a framework later; students who memorize an attack string often cannot.</p>
+<h2>Sequencing</h2>
+<p>A recommended 12-session course:</p>
+<table>
+<thead>
+<tr>
+<th>Session</th>
+<th>Topic</th>
+<th>Preparation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Web applications and HTTP</td>
+<td>Beginner lesson 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Authentication vs authorization</td>
+<td>Beginner lesson 2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Access control models</td>
+<td>Beginner lesson 3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Broken access control</td>
+<td>Beginner lesson 4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>IDOR and BOLA</td>
+<td>Beginner lesson 5</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Request analysis</td>
+<td>Beginner lesson 6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Object-level testing</td>
+<td>Intermediate lesson 1</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Identifier ambiguity</td>
+<td>Intermediate lesson 2</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Function-level access and mass assignment</td>
+<td>Intermediate lessons 3–4</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Tenant boundaries</td>
+<td>Intermediate lesson 5</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Business logic and money</td>
+<td>Advanced lessons 1–2</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Races, quotas, chaining, capstone</td>
+<td>Advanced lessons 3–5</td>
+</tr>
+</tbody></table>
+<p>For a shorter workshop, use sessions 1–5 and 7, then assign the Advanced path as reading.</p>
+<h2>Before the first session</h2>
+<ul>
+<li>Read the <a href="../start/about.html">About This Edition</a> page and set expectations: no code, concept-first.</li>
+<li>Prepare two fictional accounts in two tenants, or use the scenario briefs.</li>
+<li>Prepare a whiteboard with the five questions: who, what, which object, which policy, what state.</li>
+<li>Decide how students will submit exercises: written answers, a shared document, or a presentation.</li>
+</ul>
+<h2>Discussion prompts</h2>
+<p>Use these questions to make students reason aloud:</p>
+<ol>
+<li>A user is authenticated. Is that enough to read a record? Why not?</li>
+<li>A button is hidden. Is the action protected? Why not?</li>
+<li>An identifier is a UUID. Is the object safe? Why not?</li>
+<li>A role check passes. Does that prove the user may act on this object?</li>
+<li>A list endpoint returns only the user&#39;s records. Does that prove the detail endpoint is safe?</li>
+<li>The UI enforces the workflow order. Is the workflow secure?</li>
+<li>The server returns 404. Does that prove the object is protected?</li>
+<li>The same record is available through three routes. If one is guarded, are the others?</li>
+<li>A price is displayed by the server. Can the client change it?</li>
+<li>A coupon is validated in the UI. Is it validated on the server?</li>
+</ol>
+<h2>Common misconceptions</h2>
+<p>Address these early:</p>
+<ul>
+<li><strong>“Authentication is authorization.”</strong> Authentication answers who; authorization answers what.</li>
+<li><strong>“A hidden field is protected.”</strong> The client can send any field.</li>
+<li><strong>“A UUID is authorization.”</strong> Unpredictability is not a policy.</li>
+<li><strong>“A 403 means the object is safe.”</strong> A 403 may apply to one action, not every action.</li>
+<li><strong>“A 404 means the object does not exist.”</strong> It may be deliberate masking.</li>
+<li><strong>“The UI enforces the rule.”</strong> The server must enforce it.</li>
+<li><strong>“Only GET matters.”</strong> Write actions are often more damaging.</li>
+<li><strong>“The list endpoint is scoped, so the detail endpoint is too.”</strong> They are separate decisions.</li>
+<li><strong>“A role check is an object check.”</strong> Roles and objects are different dimensions.</li>
+<li><strong>“A race is only a performance issue.”</strong> It can be a financial loss.</li>
+</ul>
+<h2>Exercises</h2>
+<h3>Exercise 1: The five questions</h3>
+<p>Give students a short feature description, such as “a support agent can view an order.” Ask them to write the five questions and the policy for each. Discuss where the policy could be missing.</p>
+<h3>Exercise 2: Object graph</h3>
+<p>Give a description of users, projects, documents, and comments. Ask students to draw the graph, label ownership and tenant fields, and list every reference location for a document.</p>
+<h3>Exercise 3: Test matrix</h3>
+<p>Give a role-function table and ask students to fill in the expected behavior for each cell. Then give them three observed results and ask which are findings and why.</p>
+<h3>Exercise 4: Identifier ambiguity</h3>
+<p>Describe a guard that checks the path exactly and a router that normalizes trailing slashes. Ask students to describe a request that passes the guard and reaches the object. They should describe the request in prose, not code.</p>
+<h3>Exercise 5: Mass assignment</h3>
+<p>Give a profile update with name, email, and an unexpected role field. Ask students to explain the impact, the correct allowlist, and the response shape.</p>
+<h3>Exercise 6: Workflow</h3>
+<p>Describe an order flow: created, paid, fulfilled. Ask students to list the invariants and the preconditions for fulfilment. Then describe a request that skips payment and ask for the missing control.</p>
+<h3>Exercise 7: Race</h3>
+<p>Describe a wallet with a balance and a withdrawal action. Ask students to explain the check-then-act gap, the invariant, and an atomic fix. They should describe the concept, not the implementation.</p>
+<h3>Exercise 8: Report</h3>
+<p>Give a short observation: “Alice requested Bob&#39;s invoice and received it.” Ask students to write a finding with title, impact, root cause, remediation, and retest plan.</p>
+<h2>Assessment rubric</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Below expectations</th>
+<th>Meets expectations</th>
+<th>Exceeds expectations</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Vocabulary</td>
+<td>Confuses authentication, authorization, and ownership</td>
+<td>Uses terms correctly</td>
+<td>Explains trade-offs between models</td>
+</tr>
+<tr>
+<td>Object analysis</td>
+<td>Checks only the obvious identifier</td>
+<td>Checks path, query, body, nested, and list</td>
+<td>Identifies indirect and response-side gaps</td>
+</tr>
+<tr>
+<td>Function analysis</td>
+<td>Checks only the UI route</td>
+<td>Checks methods, versions, and roles</td>
+<td>Finds self-escalation and scope gaps</td>
+</tr>
+<tr>
+<td>Business logic</td>
+<td>Describes the happy path</td>
+<td>Identifies invariants and preconditions</td>
+<td>Finds sequence, state, and concurrency gaps</td>
+</tr>
+<tr>
+<td>Testing method</td>
+<td>Changes several variables</td>
+<td>Uses controls and one-variable changes</td>
+<td>Produces a reproducible matrix</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>Shows a status code</td>
+<td>Shows request, response, and side effect</td>
+<td>Explains scope and persistence</td>
+</tr>
+<tr>
+<td>Remediation</td>
+<td>Suggests “validate input”</td>
+<td>Names the missing policy and scope</td>
+<td>Proposes a design change and negative tests</td>
+</tr>
+</tbody></table>
+<h2>Running a code-free workshop</h2>
+<ul>
+<li>Use the scenario briefs as case studies.</li>
+<li>Ask students to draw request flows on a whiteboard.</li>
+<li>Use index cards for identities, objects, actions, and policies; move them to show a bypass.</li>
+<li>Do not use live targets in a code-free workshop. The goal is reasoning, not exploitation.</li>
+<li>For a lab-based follow-up, pair each scenario with a controlled environment and explicit authorization.</li>
+</ul>
+<h2>Handling sensitive topics</h2>
+<p>Access-control failures often involve personal data. Keep examples fictional. Do not ask students to test real accounts. If a student discloses a real vulnerability, direct them to the organization&#39;s disclosure process and do not attempt to exploit it in class.</p>
+<h2>Suggested reading order for instructors</h2>
+<ol>
+<li><a href="../start/course-introduction.html">Course Introduction</a></li>
+<li>Beginner lessons 1–5</li>
+<li>Intermediate lessons 1–5</li>
+<li>Advanced lessons 1–5</li>
+<li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li>
+<li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li>
+</ol>
+<h2>Knowledge check for instructors</h2>
+<ol>
+<li>Why remove code from an access-control course?</li>
+<li>How do you assess reasoning rather than memorization?</li>
+<li>Which misconception is most common in your audience?</li>
+<li>How would you adapt the course for developers?</li>
+<li>How would you adapt it for auditors or product managers?</li>
+<li>What safety rules would you set before a lab session?</li>
+</ol>
+<p>Next: <a href="../teaching/student-workbook.html">Student Workbook</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="../remediation/secure-design.html"><span>Previous</span><strong>Secure Design and Remediation</strong></a><a class="pager-link next" href="student-workbook.html"><span>Next</span><strong>Student Workbook</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broken Access Control · Broken Access Control Academy</title>
+<meta name="description" content="The family of access-control failures: missing, inconsistent, and context-dependent authorization; vertical and horizontal escalation; impact and safe verification.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html" class="active" aria-current="page">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Beginner Path</span><span>/</span><span aria-current="page">Broken Access Control</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Broken Access Control</h1>
+<blockquote>
+<p><strong>Level:</strong> Beginner · <strong>Time:</strong> 35 minutes · <strong>Prerequisite:</strong> <a href="03-access-control-models.html">Access Control Models</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p><strong>Broken access control</strong> means the application does not correctly enforce who may perform an action on a resource. The user is authenticated, the request is well formed, and the server processes it — but the policy is missing, wrong, or applied to a different object than the one affected.</p>
+<p>It is not a single vulnerability. It is a family.</p>
+<h2>The family</h2>
+<p>Broken access control includes:</p>
+<ul>
+<li>Reading another user&#39;s record (IDOR/BOLA).</li>
+<li>Calling an administrative function as a normal user (function-level access control failure).</li>
+<li>Changing a role you should not change.</li>
+<li>Acting on an object outside your tenant.</li>
+<li>Skipping a required workflow step.</li>
+<li>Using a different method, path, or API version to reach the same endpoint.</li>
+<li>Trusting an identity header at a service boundary.</li>
+<li>Over-posting a field that changes ownership, price, or state.</li>
+</ul>
+<p>The common thread is a <strong>gap between the intended policy and the implemented check</strong>.</p>
+<h2>Why it happens</h2>
+<p>Access control is cross-cutting. Authentication is usually centralized; authorization is often scattered across endpoints. That asymmetry creates predictable failures:</p>
+<ol>
+<li><strong>The developer protects the UI, not the API.</strong> The button is hidden, but the endpoint accepts the request.</li>
+<li><strong>The check is on the wrong object.</strong> A parent project is checked; the child document is returned.</li>
+<li><strong>The check is in the wrong layer.</strong> A gateway checks the route, but the backend trusts an internal header that the public can set.</li>
+<li><strong>The policy is inconsistent.</strong> The list endpoint filters by owner; the detail endpoint looks up by global identifier.</li>
+<li><strong>The check uses a different input.</strong> The guard reads the first value; the endpoint reads the last.</li>
+<li><strong>The check is missing for one action.</strong> Read is protected; update, delete, share, transfer, approve, or export is not.</li>
+</ol>
+<p>None of these require a sophisticated attacker. They require a tester who compares what the application <em>claims</em> with what the server <em>does</em>.</p>
+<h2>Vertical privilege escalation</h2>
+<p><strong>Vertical</strong> escalation means moving from a lower privilege level to a higher one: a normal user performs an administrator action.</p>
+<p>Examples:</p>
+<ul>
+<li>An administrative settings page lacks an admin check.</li>
+<li>A role-update endpoint lets a user set their own role to administrator.</li>
+<li>A refund action is available to the order owner even though refunds are a finance-only operation.</li>
+<li>An admin route is protected by a case-sensitive prefix, but the router is case-insensitive.</li>
+<li>An admin function is available through an older API version that lacks the newer guard.</li>
+</ul>
+<p>The root cause is usually a missing or inconsistent function-level check, not a weakness in the role model itself.</p>
+<h2>Horizontal privilege escalation</h2>
+<p><strong>Horizontal</strong> escalation means staying at the same privilege level but acting on another user&#39;s resource: Alice reads Bob&#39;s profile, order, document, or wallet.</p>
+<p>This is the classic IDOR/BOLA pattern. The object identifier is visible and changeable. The server fetches by that identifier and returns the record without comparing the record&#39;s owner to the authenticated user.</p>
+<p>Horizontal escalation is often more damaging in SaaS than a single admin route because it scales. One working request can be repeated across every customer identifier. In a multi-tenant system, it can expose every tenant&#39;s data through a single missing predicate.</p>
+<h2>Context-dependent authorization</h2>
+<p>Some actions are allowed only in a particular context:</p>
+<ul>
+<li>Paying an order only when it is created.</li>
+<li>Approving a document only when it is pending.</li>
+<li>Refunding only within 30 days.</li>
+<li>Exporting only once per day.</li>
+<li>Completing a checkout only after payment.</li>
+<li>Using a coupon only for eligible products.</li>
+</ul>
+<p>If the application checks <em>who</em> but not <em>when</em>, the action may be authorized for the wrong state. This is the bridge between access control and business logic.</p>
+<p>A workflow bypass can be an authorization failure even when the caller owns the object. The caller is allowed to act on the order; they are not allowed to perform that action in that state.</p>
+<h2>Missing versus inconsistent authorization</h2>
+<p><strong>Missing</strong> authorization is straightforward: there is no check at all.</p>
+<p><strong>Inconsistent</strong> authorization is subtler: some endpoints check, others do not, or they check different things.</p>
+<p>Consider one user record exposed by four route variants:</p>
+<ul>
+<li>A documented detail route.</li>
+<li>An older API version.</li>
+<li>A nested route under a project.</li>
+<li>A search or resolve route.</li>
+</ul>
+<p>All four may return the same object. A tester who checks only the documented version misses three bypasses. The secure design applies the same policy to every route that touches the resource.</p>
+<p>Consistency is not cosmetic. Authorization must be a property of the <strong>resource and action</strong>, not of one address spelling.</p>
+<h2>The four-question model</h2>
+<p>For any suspected access-control failure, ask:</p>
+<ol>
+<li><strong>Who is the caller?</strong> Which identity did the server actually use?</li>
+<li><strong>Which object is affected?</strong> Which record did the server read or change?</li>
+<li><strong>Which action and state?</strong> Read, update, delete, approve, transfer, export; before or after payment, approval, or ownership change?</li>
+<li><strong>Which policy ran?</strong> On which identifier, in which layer, with which inputs?</li>
+</ol>
+<p>A finding is strong when you can show that the server answered a different question than the one the policy required.</p>
+<h2>A realistic failure chain</h2>
+<p>Consider a support tool:</p>
+<ol>
+<li>The endpoint accepts a tenant identifier from the request body.</li>
+<li>It queries customers by that tenant and returns a CSV.</li>
+<li>An agent changes the tenant identifier to another customer&#39;s tenant.</li>
+<li>The export contains the other tenant&#39;s customer records.</li>
+</ol>
+<p>The failure is not only the missing tenant check. It is also:</p>
+<ul>
+<li>Trusting a client-supplied tenant.</li>
+<li>Applying the check at the report layer but not the query.</li>
+<li>Returning an aggregate that combines records across the boundary.</li>
+<li>Failing to audit the export.</li>
+</ul>
+<p>Fixing only one of these is insufficient. This is why access-control review must follow the data from request to response, not just look for an admin check.</p>
+<h2>Impact</h2>
+<p>Broken access control can cause:</p>
+<ul>
+<li><strong>Confidentiality loss:</strong> reading other users&#39; records, files, messages, reports, or exports.</li>
+<li><strong>Integrity loss:</strong> changing roles, prices, ownership, approvals, balances, or state.</li>
+<li><strong>Availability and financial loss:</strong> deleting resources, exhausting quotas, double-spending, or abusing refunds.</li>
+<li><strong>Compliance and trust damage:</strong> unauthorized access to personal or regulated data.</li>
+</ul>
+<p>Severity depends on:</p>
+<ul>
+<li>What data or action is exposed.</li>
+<li>How many objects or tenants are affected.</li>
+<li>Whether the attacker needs an account.</li>
+<li>Whether the action is reversible.</li>
+<li>Whether the system records the abuse.</li>
+</ul>
+<p>A single missing check on a read endpoint can be critical if it exposes every customer record. A single missing check on a write endpoint can be critical if it changes ownership or payment state.</p>
+<h2>How to verify without causing harm</h2>
+<p>Use two accounts you control, ideally in two tenants. The safe loop is:</p>
+<ol>
+<li>Capture a legitimate request.</li>
+<li>Record the object identifier and the authenticated identity.</li>
+<li>Change one variable at a time.</li>
+<li>Compare status, body, and side effects.</li>
+<li>Restore state or restart the scenario.</li>
+<li>Document the exact request, response, and root cause.</li>
+</ol>
+<p>Do not use another person&#39;s account, do not exfiltrate real data, and do not run destructive tests against a shared system. The scenario briefs in this edition use fictional data so you can reason about the process freely.</p>
+<h2>Remediation principles</h2>
+<p>The design change is usually one or more of:</p>
+<ul>
+<li><strong>Deny by default:</strong> every route is protected unless explicitly public.</li>
+<li><strong>Centralize the policy:</strong> one definition of owner, tenant, role, and action.</li>
+<li><strong>Authorize the resolved object:</strong> load the record, then compare its owner and tenant to the authenticated principal.</li>
+<li><strong>Canonicalize once:</strong> the guard and the endpoint must parse the same value.</li>
+<li><strong>Apply the policy to every variant:</strong> methods, versions, nested routes, aliases, and exports.</li>
+<li><strong>Make the decision explicit:</strong> record who did what, to which object, and whether it was allowed.</li>
+<li><strong>Test the negative path:</strong> every policy needs an “other user is denied” test.</li>
+</ul>
+<h2>Knowledge check</h2>
+<ol>
+<li>Define broken access control in your own words.</li>
+<li>What is the difference between vertical and horizontal escalation?</li>
+<li>Give an example of context-dependent authorization.</li>
+<li>Why is protecting only the current API version insufficient?</li>
+<li>What are the four questions in the four-question model?</li>
+<li>Why can a 404 response still hide a vulnerability?</li>
+<li>Why is “the user is authenticated” not authorization?</li>
+<li>Name three remediation principles.</li>
+</ol>
+<p>Next: <a href="05-idor-and-bola.html">IDOR and BOLA</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="03-access-control-models.html"><span>Previous</span><strong>Access Control Models</strong></a><a class="pager-link next" href="05-idor-and-bola.html"><span>Next</span><strong>IDOR and BOLA</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

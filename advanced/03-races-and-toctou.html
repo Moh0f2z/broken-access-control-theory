@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race Conditions, TOCTOU, and Double Spending · Broken Access Control Academy</title>
+<meta name="description" content="Concurrency, check-then-act gaps, atomicity, idempotency, transactions, and how state changes can be duplicated.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html" class="active" aria-current="page">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Advanced Path</span><span>/</span><span aria-current="page">Race Conditions, TOCTOU, and Double Spending</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Race Conditions, TOCTOU, and Double Spending</h1>
+<blockquote>
+<p><strong>Level:</strong> Advanced · <strong>Time:</strong> 50 minutes · <strong>Prerequisite:</strong> <a href="02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>A race condition occurs when the result of an operation depends on the timing of concurrent requests. The server&#39;s logic may be correct when requests arrive one at a time, and wrong when two requests interleave.</p>
+<p>A <strong>time-of-check to time-of-use</strong> (TOCTOU) gap is the specific window between reading a value and acting on it. If another request can change the value in that window, the action may be based on stale information.</p>
+<p><strong>Double spending</strong> is the financial form: the same value is used more than once because the check and the debit are not atomic.</p>
+<h2>The check-then-act pattern</h2>
+<p>Many operations follow this shape:</p>
+<ol>
+<li>Read the current state.</li>
+<li>Decide whether the action is allowed.</li>
+<li>Perform the action.</li>
+<li>Write the new state.</li>
+</ol>
+<p>If another request can run between steps 2 and 4, both requests may pass the check and both may act.</p>
+<p>Examples:</p>
+<ul>
+<li>Read a wallet balance of 10,000. Check that a 6,000 debit is allowed. Two requests both read 10,000, both pass, both debit. The balance becomes -2,000.</li>
+<li>Read a coupon&#39;s “unused” state. Two requests both see unused, both redeem it. The coupon is used twice.</li>
+<li>Read stock of one item. Two orders both see one available, both reserve it. The stock becomes -1.</li>
+<li>Check that a username is available. Two registrations both pass, both create the account.</li>
+<li>Check that a user has not voted. Two votes both pass, both are recorded.</li>
+<li>Check that a refund has not been issued. Two refunds both pass, both are issued.</li>
+</ul>
+<h2>Why single-threaded is not safe</h2>
+<p>A server may handle requests one at a time in a single process, yet still have races because:</p>
+<ul>
+<li>The check and the write are separated by an asynchronous operation.</li>
+<li>A database call yields control to another request.</li>
+<li>A network call or file operation introduces a delay.</li>
+<li>Multiple server processes share the same database.</li>
+<li>A queue or background worker processes the same job twice.</li>
+<li>A client retries a request that already succeeded.</li>
+</ul>
+<p>The relevant question is not “how many threads does the runtime have?” It is “can two operations interleave between the check and the write?”</p>
+<h2>TOCTOU in authorization</h2>
+<p>A TOCTOU gap can also be an authorization failure:</p>
+<ul>
+<li>Check that a user owns a document, then load the document after the ownership has changed.</li>
+<li>Check that an order is unpaid, then complete it after a payment or cancellation.</li>
+<li>Check that a user is an administrator, then perform the action after the role is revoked.</li>
+<li>Check that a coupon is valid, then apply it after it expires or is used.</li>
+<li>Check that a file is safe, then serve it after it is replaced.</li>
+</ul>
+<p>The policy decision and the action must use the same state. If the state can change between them, the decision may no longer be valid.</p>
+<h2>Atomicity</h2>
+<p>The defense is to make the check and the action <strong>atomic</strong>: they either both happen or neither happens.</p>
+<p>Ways to achieve atomicity:</p>
+<ul>
+<li>A conditional update that changes the row only if the expected state still holds.</li>
+<li>A transaction with appropriate isolation and locking.</li>
+<li>A unique constraint that prevents duplicate records.</li>
+<li>A compare-and-set operation on a version number.</li>
+<li>A queue with exactly-once semantics, or idempotent processing.</li>
+<li>A database-level lock on the account, coupon, or stock row.</li>
+</ul>
+<p>The key property is that the check is part of the write, not a separate read.</p>
+<h2>Conditional updates</h2>
+<p>A conditional update expresses the rule and the change together:</p>
+<blockquote>
+<p>Debit the wallet only if the balance is at least the amount.</p>
+</blockquote>
+<p>The database applies the condition and the change as one operation. If the condition fails, no change occurs.</p>
+<p>The same pattern applies to:</p>
+<ul>
+<li>Reserving stock only if the available count is sufficient.</li>
+<li>Redeeming a coupon only if it is unused.</li>
+<li>Claiming a username only if it does not exist.</li>
+<li>Approving an order only if it is in the pending state.</li>
+<li>Issuing a refund only if the captured amount exceeds the refunded amount.</li>
+</ul>
+<h2>Idempotency</h2>
+<p>An operation is <strong>idempotent</strong> if repeating it produces the same result. Idempotency is important for:</p>
+<ul>
+<li>Payments and refunds.</li>
+<li>Order creation.</li>
+<li>Webhook delivery.</li>
+<li>Retries after a timeout.</li>
+<li>Background jobs.</li>
+</ul>
+<p>An idempotency key is a client-supplied or server-generated value that identifies an operation. The server stores the key and the result. If the same key arrives again, the server returns the stored result instead of performing the action twice.</p>
+<p>Idempotency does not replace atomicity, but it prevents duplicate effects from retries.</p>
+<h2>Locking and serialization</h2>
+<p>Locking serializes access to a shared resource:</p>
+<ul>
+<li>A row lock on a wallet, coupon, or stock record.</li>
+<li>A per-account lock for financial operations.</li>
+<li>A distributed lock for cross-service operations.</li>
+<li>A queue partition keyed by account.</li>
+</ul>
+<p>Locking must be used carefully:</p>
+<ul>
+<li>Lock ordering can cause deadlocks.</li>
+<li>A long-held lock can reduce throughput.</li>
+<li>A lock that is not released on failure can block the system.</li>
+<li>A lock in one process does not protect another process unless it is shared.</li>
+</ul>
+<p>The simplest correct solution is often a conditional update or a unique constraint, not a general-purpose lock.</p>
+<h2>Double spending</h2>
+<p>Double spending is the repeated use of the same value:</p>
+<ul>
+<li>Spending a wallet balance twice.</li>
+<li>Redeeming a coupon twice.</li>
+<li>Withdrawing the same credit twice.</li>
+<li>Refunding the same payment twice.</li>
+<li>Using the same gift card at two merchants.</li>
+<li>Replaying a transfer request.</li>
+</ul>
+<p>The impact is direct financial loss. The detection signals include:</p>
+<ul>
+<li>Negative balances.</li>
+<li>More redeemed coupons than issued.</li>
+<li>Refund totals greater than captured totals.</li>
+<li>Duplicate transaction identifiers.</li>
+<li>Ledger entries that do not balance.</li>
+</ul>
+<h2>Testing safely</h2>
+<p>Concurrency testing can damage state. Use a test environment and a reset plan.</p>
+<p>A safe approach:</p>
+<ol>
+<li>Identify the check-then-act pattern.</li>
+<li>Record the initial state.</li>
+<li>Send a small number of concurrent, identical requests.</li>
+<li>Observe the responses and the final state.</li>
+<li>Check for duplicate effects, negative values, or impossible states.</li>
+<li>Restore the state.</li>
+</ol>
+<p>Do not run high-volume races against a shared or production system. The goal is to prove the gap, not to cause an incident.</p>
+<h2>Evidence</h2>
+<p>For a race finding, record:</p>
+<ul>
+<li>The initial state.</li>
+<li>The concurrent requests.</li>
+<li>The timing or synchronization used.</li>
+<li>The responses.</li>
+<li>The final state.</li>
+<li>The invariant that was violated.</li>
+<li>The financial or data impact.</li>
+<li>The reproduction steps.</li>
+</ul>
+<p>A race finding is stronger when it shows a clear invariant violation, such as a negative balance or a coupon redeemed twice.</p>
+<h2>Remediation</h2>
+<ul>
+<li><strong>Keep check-and-mutate atomic.</strong></li>
+<li><strong>Use conditional updates or transactions with row locks.</strong></li>
+<li><strong>Add unique constraints</strong> for one-time operations.</li>
+<li><strong>Use idempotency keys</strong> for financial operations.</li>
+<li><strong>Serialize per-account operations</strong> where needed.</li>
+<li><strong>Make policy decisions and actions use the same state.</strong></li>
+<li><strong>Test with concurrent requests, not only sequential ones.</strong></li>
+<li><strong>Monitor for negative balances and impossible states.</strong></li>
+<li><strong>Reconcile ledgers and transaction logs.</strong></li>
+</ul>
+<h2>Knowledge check</h2>
+<ol>
+<li>Why can a single-threaded runtime still have races?</li>
+<li>Where is the race window in a check-then-act flow?</li>
+<li>How does a conditional update solve the problem?</li>
+<li>What is an idempotency key?</li>
+<li>What is a TOCTOU gap in authorization?</li>
+<li>Why is a lock not always the best solution?</li>
+<li>What signals suggest double spending?</li>
+<li>How would you test a race safely?</li>
+</ol>
+<p>Next: <a href="04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="02-money-and-quantity.html"><span>Previous</span><strong>Price, Quantity, Discounts, and Negative Values</strong></a><a class="pager-link next" href="04-quotas-and-transactions.html"><span>Next</span><strong>Quotas, Rate Limits, and Multi-Step Transactions</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

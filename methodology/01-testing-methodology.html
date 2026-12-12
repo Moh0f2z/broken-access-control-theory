@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Testing Methodology · Broken Access Control Academy</title>
+<meta name="description" content="A safe, repeatable process for authorized access-control testing: scope, accounts, baselines, one-variable changes, evidence, and reset.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html" class="active" aria-current="page">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Methodology</span><span>/</span><span aria-current="page">Security Testing Methodology</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Security Testing Methodology</h1>
+<blockquote>
+<p><strong>Level:</strong> All levels · <strong>Time:</strong> 50 minutes · <strong>Prerequisite:</strong> at least the Beginner path.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>Access-control testing is not a collection of attack strings. It is a controlled experiment:</p>
+<blockquote>
+<p>Change one thing, compare the result with a known baseline, and explain the difference in terms of the policy that should have run.</p>
+</blockquote>
+<p>The method matters as much as the finding. A reproducible test protects the client, the tester, and the report.</p>
+<h2>Before touching anything</h2>
+<p>Confirm:</p>
+<ul>
+<li><strong>Authorization:</strong> written permission and the exact in-scope hosts, accounts, and data.</li>
+<li><strong>Rules of engagement:</strong> allowed methods, forbidden actions, time windows, and escalation contacts.</li>
+<li><strong>Test accounts:</strong> accounts the client provided, with known roles and tenants.</li>
+<li><strong>Data handling:</strong> how evidence will be stored, redacted, and deleted.</li>
+<li><strong>Reset plan:</strong> how state will be restored, or which environment will be rebuilt.</li>
+<li><strong>Stop conditions:</strong> what to do if real user data or a production incident is encountered.</li>
+</ul>
+<p>Do not test on accounts you do not own or have permission to use. Do not use another person&#39;s account, even with good intentions.</p>
+<h2>Build an identity baseline</h2>
+<p>For each test account, record:</p>
+<ul>
+<li>User identifier and username.</li>
+<li>Role and permissions.</li>
+<li>Tenant, workspace, or organization.</li>
+<li>Objects owned or accessible.</li>
+<li>Session mechanism (cookie or token).</li>
+<li>Any special flags, limits, or delegations.</li>
+</ul>
+<p>Repeat for at least two accounts at the same privilege level and, if possible, one account at a higher privilege level and one in another tenant.</p>
+<p>Without a baseline, you cannot tell whether a difference is a vulnerability or a normal role difference.</p>
+<h2>Map the application</h2>
+<p>Build a feature inventory:</p>
+<ul>
+<li>Pages, routes, and actions.</li>
+<li>Objects and their relationships.</li>
+<li>Roles and functions.</li>
+<li>Exports, reports, and notifications.</li>
+<li>Admin, debug, and legacy surfaces.</li>
+<li>API versions and aliases.</li>
+</ul>
+<p>For each feature, record the request shape:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What to record</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Method</td>
+<td>GET, POST, PUT, PATCH, DELETE</td>
+</tr>
+<tr>
+<td>Address</td>
+<td>Path, query, version</td>
+</tr>
+<tr>
+<td>Identity</td>
+<td>Cookie, token, header</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>Tenant, role, locale, flags</td>
+</tr>
+<tr>
+<td>Object references</td>
+<td>Path, query, body, nested</td>
+</tr>
+<tr>
+<td>Body fields</td>
+<td>Names, types, nested shapes</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>Status, fields, counts, side effects</td>
+</tr>
+</tbody></table>
+<p>The inventory is the test plan. Guessing without it produces random results.</p>
+<h2>Capture legitimate requests</h2>
+<p>Use a browser developer tools session or an interception proxy. Capture:</p>
+<ul>
+<li>The request line and full address.</li>
+<li>All headers, including cookies and authorization.</li>
+<li>The body and content type.</li>
+<li>The response status, headers, and body.</li>
+<li>The side effect, if any.</li>
+</ul>
+<p>Save a control request for each action. The control proves the endpoint works and gives you a baseline for comparison.</p>
+<h2>The one-variable method</h2>
+<p>For each candidate:</p>
+<ol>
+<li>Start from a request that succeeds for Alice on Alice&#39;s object.</li>
+<li>Change exactly one value: an identifier, tenant, role, method, path, version, or body field.</li>
+<li>Keep Alice&#39;s identity and all other values unchanged.</li>
+<li>Compare the response and the side effect with the control.</li>
+<li>Repeat with a second object to rule out an anomaly.</li>
+<li>Restore the state.</li>
+</ol>
+<p>If you change multiple variables, you cannot attribute the result. If you change the identity and the object at the same time, you have not tested object authorization; you have tested Bob&#39;s access.</p>
+<h2>Positive and negative controls</h2>
+<ul>
+<li><strong>Positive control:</strong> Alice can perform the action on her own object.</li>
+<li><strong>Negative control:</strong> Alice cannot perform the action on Bob&#39;s object.</li>
+<li><strong>Baseline:</strong> Bob can perform the action on Bob&#39;s object.</li>
+</ul>
+<p>If the positive control fails, the request is wrong or the feature is broken. If the negative control succeeds and returns Bob&#39;s data, you have a candidate.</p>
+<h2>Test matrix</h2>
+<p>For each object type and action, fill in a matrix:</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Action</th>
+<th>Reference</th>
+<th>Alice</th>
+<th>Bob</th>
+<th>Admin</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Document</td>
+<td>Read</td>
+<td>Path</td>
+<td>Allowed</td>
+<td>Denied</td>
+<td>Allowed</td>
+<td>200 / 403</td>
+</tr>
+<tr>
+<td>Document</td>
+<td>Update</td>
+<td>Body</td>
+<td>Allowed</td>
+<td>Denied</td>
+<td>Allowed</td>
+<td>200 / 403</td>
+</tr>
+<tr>
+<td>Project</td>
+<td>Read</td>
+<td>Nested</td>
+<td>Allowed</td>
+<td>Denied</td>
+<td>Allowed</td>
+<td>200 / 403</td>
+</tr>
+<tr>
+<td>Export</td>
+<td>Create</td>
+<td>Query</td>
+<td>Denied</td>
+<td>Denied</td>
+<td>Allowed</td>
+<td>403 / 200</td>
+</tr>
+</tbody></table>
+<p>The matrix exposes gaps: an empty cell is an untested path, and a surprising result is a candidate.</p>
+<h2>Test the negative path</h2>
+<p>Security bugs live in the negative path:</p>
+<ul>
+<li>A non-owner requests the object.</li>
+<li>A lower role calls the admin function.</li>
+<li>A tenant A user requests a tenant B object.</li>
+<li>A user sends an unexpected field.</li>
+<li>A user omits a required identifier.</li>
+<li>A user repeats a one-time action.</li>
+<li>A user sends two requests at once.</li>
+</ul>
+<p>The happy path is usually correct. The negative path is where the policy is missing.</p>
+<h2>Safe testing rules</h2>
+<ul>
+<li>Use the lowest impact necessary to prove the issue.</li>
+<li>Prefer read-only tests; avoid destructive writes unless approved.</li>
+<li>Use fictional or test data.</li>
+<li>Do not exfiltrate real personal data.</li>
+<li>Do not run high-volume races or denial-of-service tests without explicit approval.</li>
+<li>Stop if you encounter real user data and follow the escalation plan.</li>
+<li>Keep evidence redacted.</li>
+<li>Restore state or rebuild the environment.</li>
+</ul>
+<h2>Evidence</h2>
+<p>For each candidate, record:</p>
+<ul>
+<li>Title and short description.</li>
+<li>Affected feature and object type.</li>
+<li>Caller identity and role.</li>
+<li>Expected policy.</li>
+<li>Actual behavior.</li>
+<li>Exact steps to reproduce.</li>
+<li>Request and response evidence, redacted.</li>
+<li>Side effects and persistence.</li>
+<li>Impact and affected scope.</li>
+<li>Root cause.</li>
+<li>Remediation advice.</li>
+<li>Retest plan.</li>
+</ul>
+<p>Evidence should let a second tester reproduce the result without guessing.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Testing only the UI route.</li>
+<li>Testing only the current API version.</li>
+<li>Testing only GET.</li>
+<li>Testing only the first identifier in a list.</li>
+<li>Changing the token and the object at the same time.</li>
+<li>Treating a 404 as proof of safety.</li>
+<li>Treating a 403 as proof that every action is protected.</li>
+<li>Ignoring response fields and counts.</li>
+<li>Ignoring side effects.</li>
+<li>Not restoring state.</li>
+<li>Reporting a reflected value as a stored change.</li>
+</ul>
+<h2>Reporting discipline</h2>
+<p>A finding is not “the endpoint is vulnerable.” It is a statement of:</p>
+<ul>
+<li>Who can do what.</li>
+<li>To which object.</li>
+<li>Under which conditions.</li>
+<li>With what impact.</li>
+<li>Because which policy was missing or misapplied.</li>
+</ul>
+<p>The next lesson covers evidence, impact, and reporting in detail.</p>
+<h2>Knowledge check</h2>
+<ol>
+<li>Why is access-control testing a controlled experiment?</li>
+<li>What is an identity baseline?</li>
+<li>Why change only one variable at a time?</li>
+<li>What is the difference between a positive and a negative control?</li>
+<li>Why is the negative path more interesting than the happy path?</li>
+<li>What belongs in a test matrix?</li>
+<li>What evidence should accompany a candidate finding?</li>
+<li>Why is a 404 not proof of safety?</li>
+</ol>
+<p>Next: <a href="02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="../advanced/05-chaining.html"><span>Previous</span><strong>Cross-Feature Authorization and Chaining</strong></a><a class="pager-link next" href="02-evidence-impact-reporting.html"><span>Next</span><strong>Evidence, Impact, and Reporting</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

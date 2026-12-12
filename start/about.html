@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About This Theory Edition · Broken Access Control Academy</title>
+<meta name="description" content="What was removed, what was preserved, and how to use this code-free edition responsibly.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html" class="active" aria-current="page">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Start Here</span><span>/</span><span aria-current="page">About This Theory Edition</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>About This Theory Edition</h1>
+<p>This edition is a code-free adaptation of the Broken Access Control Academy. It preserves the conceptual curriculum — authentication, authorization, object-level access, privilege escalation, business-logic flaws, testing method, impact, and remediation — while removing every implementation example.</p>
+<h2>Why a theory edition exists</h2>
+<p>The original course was built around runnable applications, source-level walkthroughs, and hands-on labs. That format is valuable for engineers who will implement fixes, but it creates two problems for a theory-focused audience:</p>
+<ol>
+<li><strong>Code becomes the lesson.</strong> Students can copy an attack string or memorize a route without understanding the authorization decision behind it.</li>
+<li><strong>The material is inaccessible without a specific stack.</strong> A reader who does not know the application&#39;s language or framework cannot follow the walkthrough, even though the security concept is language-independent.</li>
+</ol>
+<p>This edition removes that dependency. The unit of analysis is not a line of code; it is a <strong>decision</strong>: who is asking, what they are asking to do, which object is involved, which policy applies, and whether the server enforced it.</p>
+<h2>What was removed</h2>
+<p>The following categories were removed throughout the edition:</p>
+<ul>
+<li>Source-code listings and configuration files.</li>
+<li>Line-by-line code explanations and implementation walkthroughs.</li>
+<li>Request scripts, command-line recipes, and test harnesses.</li>
+<li>Visual captures of application code, terminals, and developer tools.</li>
+<li>References that require knowledge of a specific programming language, framework, or runtime.</li>
+<li>Instructions for running, building, or deploying the lab applications.</li>
+</ul>
+<p>No removed example was moved to an appendix. The edition contains no appendix of code.</p>
+<h2>What was preserved</h2>
+<p>The theoretical core remains intact:</p>
+<ul>
+<li>The client-server model and the trust boundary.</li>
+<li>Authentication versus authorization.</li>
+<li>Access-control models: DAC, MAC, RBAC, ABAC, ReBAC, ownership, and multi-tenancy.</li>
+<li>Broken access control as a family of failures.</li>
+<li>IDOR and BOLA, including direct and indirect references.</li>
+<li>Horizontal and vertical privilege escalation.</li>
+<li>Function-level access control and mass assignment.</li>
+<li>Identifier ambiguity and parser differentials, explained conceptually.</li>
+<li>Tenant, parent-child, and aggregate boundaries.</li>
+<li>Business-logic invariants, workflow, pricing, quantity, races, quotas, and chaining.</li>
+<li>A safe, evidence-based testing methodology.</li>
+<li>Impact assessment, reporting, and remediation principles.</li>
+<li>Instructor guidance, a student workbook, scenario briefs, and a glossary.</li>
+</ul>
+<h2>How to read it</h2>
+<p>Each lesson follows a predictable pattern:</p>
+<ol>
+<li><strong>Core idea</strong> — the one sentence you should remember.</li>
+<li><strong>How the failure happens</strong> — the policy gap, described conceptually.</li>
+<li><strong>What a tester observes</strong> — status codes, response differences, state changes, and side effects, without code.</li>
+<li><strong>Why it matters</strong> — impact and the conditions that make it severe.</li>
+<li><strong>Remediation</strong> — the design change that removes the class of failure.</li>
+<li><strong>Knowledge check</strong> — questions to test understanding, not memorization.</li>
+</ol>
+<p>The lessons do not assume programming experience. They do assume curiosity and a willingness to reason precisely about requests, identities, and objects.</p>
+<h2>A note on terminology</h2>
+<p>Some security terms sound technical but describe simple ideas:</p>
+<ul>
+<li>An <strong>object</strong> is any stored thing: a user, order, document, wallet, or tenant.</li>
+<li>A <strong>reference</strong> is how the request names that object: an identifier in a path, query, body, or header.</li>
+<li>A <strong>policy</strong> is the rule that says who may do what to which object, under which conditions.</li>
+<li>A <strong>control</strong> is the part of the server that applies the policy.</li>
+</ul>
+<p>If you can answer “who, what, which object, and under what conditions?” you can analyze almost every access-control flaw in this course.</p>
+<h2>Ethical use</h2>
+<p>This material is for defensive education and authorized security testing. Do not use it to access systems or data you do not own or have explicit permission to test. The scenario briefs are fictional teaching models; they are not instructions for attacking a live service.</p>
+<blockquote>
+<p><strong>Scope note:</strong> This edition is a separate derivative and does not modify the original website, its source files, or its published version.</p>
+</blockquote>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="../index.html"><span>Previous</span><strong>Broken Access Control Academy</strong></a><a class="pager-link next" href="course-introduction.html"><span>Next</span><strong>Course Introduction</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

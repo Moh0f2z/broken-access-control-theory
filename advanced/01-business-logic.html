@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Logic Fundamentals and Workflow · Broken Access Control Academy</title>
+<meta name="description" content="Invariants, state machines, preconditions, out-of-order actions, repeated steps, and why UI order is not a server control.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html" class="active" aria-current="page">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Advanced Path</span><span>/</span><span aria-current="page">Business Logic Fundamentals and Workflow</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Business Logic Fundamentals and Workflow</h1>
+<blockquote>
+<p><strong>Level:</strong> Advanced · <strong>Time:</strong> 45 minutes · <strong>Prerequisite:</strong> <a href="../intermediate/05-tenant-boundaries.html">Tenant and Aggregate Boundaries</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>A business rule is an <strong>invariant</strong>: a statement that must remain true no matter what sequence of requests the client sends.</p>
+<ul>
+<li>An order cannot be completed before it is paid.</li>
+<li>A wallet balance cannot go below zero.</li>
+<li>Only an administrator may change a role.</li>
+<li>A document can only move from pending to approved.</li>
+<li>A user cannot transfer a document they do not own.</li>
+</ul>
+<p>A business-logic vulnerability is any sequence of requests that makes an invariant false. The caller may be authenticated and authorized for each individual action, yet the <strong>sequence</strong> or <strong>state</strong> violates the rule.</p>
+<h2>Why this is an authorization problem</h2>
+<p>Authorization is often described as “who may do what.” Business logic adds two more dimensions:</p>
+<ul>
+<li><strong>When</strong> may they do it?</li>
+<li><strong>In what state</strong> may they do it?</li>
+</ul>
+<p>A user may be allowed to complete an order, but only after payment. A support agent may be allowed to refund, but only within 30 days. A tenant owner may transfer a project, but only while it is not locked.</p>
+<p>If the server checks the caller but not the state, the action is authorized for the wrong context.</p>
+<h2>Invariants</h2>
+<p>An invariant is a fact the system must preserve. Examples:</p>
+<ul>
+<li>The sum of debits equals the sum of credits.</li>
+<li>A paid order has a payment identifier.</li>
+<li>A shipped order has a shipping address.</li>
+<li>A user cannot have two active subscriptions.</li>
+<li>A coupon can be redeemed once per account.</li>
+<li>The last administrator cannot be removed.</li>
+<li>A document cannot be approved by its author.</li>
+<li>A refund cannot exceed the captured amount.</li>
+</ul>
+<p>Write the invariants down before testing. If you cannot state the rule, you cannot tell whether the server enforced it.</p>
+<h2>State machines</h2>
+<p>A workflow is a state machine:</p>
+<blockquote>
+<p>draft → submitted → approved → paid → fulfilled → closed</p>
+</blockquote>
+<p>Each transition has:</p>
+<ul>
+<li>A <strong>from-state</strong>.</li>
+<li>A <strong>to-state</strong>.</li>
+<li>An <strong>actor</strong> allowed to perform it.</li>
+<li><strong>Preconditions</strong> that must be true.</li>
+<li><strong>Side effects</strong> that must happen atomically.</li>
+</ul>
+<p>A secure server enforces the transition table. An insecure server trusts the client to follow the UI order.</p>
+<p>Common states:</p>
+<ul>
+<li>Draft, pending, active, suspended, closed.</li>
+<li>Unpaid, paid, refunded, disputed.</li>
+<li>Requested, approved, rejected, cancelled.</li>
+<li>Invited, accepted, expired, revoked.</li>
+</ul>
+<h2>Out-of-order actions</h2>
+<p>The simplest workflow failure is calling a later step without the earlier ones.</p>
+<p>Examples:</p>
+<ul>
+<li>Complete an order without payment.</li>
+<li>Ship an order without a confirmed address.</li>
+<li>Approve a document without review.</li>
+<li>Publish a listing without moderation.</li>
+<li>Activate a subscription without a valid payment method.</li>
+<li>Mark an invoice as paid without a payment record.</li>
+</ul>
+<p>The UI may hide the later step, but the endpoint still accepts it. The server must check the preconditions, not the UI order.</p>
+<h2>Repeated actions</h2>
+<p>Some actions are safe to repeat; others are not.</p>
+<ul>
+<li>Creating an order twice may create duplicates.</li>
+<li>Redeeming a coupon twice may exceed the limit.</li>
+<li>Refunding twice may return more money than was captured.</li>
+<li>Approving twice may send duplicate notifications.</li>
+<li>Withdrawing twice may overdraw a balance.</li>
+</ul>
+<p>Repeated actions are related to <strong>idempotency</strong>. An idempotent operation produces the same result when repeated. A non-idempotent operation needs a guard: a unique request key, a state check, or a transaction.</p>
+<h2>Skipping steps through alternate routes</h2>
+<p>A workflow may be enforced on one route but not another:</p>
+<ul>
+<li>The UI route checks the state; the API route does not.</li>
+<li>The current version checks; the old version does not.</li>
+<li>The single-item route checks; the batch route does not.</li>
+<li>The normal path checks; an alias or nested path does not.</li>
+</ul>
+<p>The policy must apply to the <strong>action and state</strong>, not to one address.</p>
+<h2>Client-controlled state</h2>
+<p>A server may accept a state value from the client:</p>
+<ul>
+<li>A status field in an update.</li>
+<li>A “paid” flag in an order.</li>
+<li>An “approved” boolean in a document.</li>
+<li>A “verified” flag in a profile.</li>
+</ul>
+<p>If the client can set the state directly, the workflow is bypassed. State transitions should be performed by dedicated actions that validate the preconditions, not by general updates that accept a status field.</p>
+<h2>UI-only rules</h2>
+<p>A hidden button is not a state control. A disabled field is not a state control. A client-side redirect is not a state control.</p>
+<p>The tester should:</p>
+<ol>
+<li>Identify the action the UI performs.</li>
+<li>Capture the request.</li>
+<li>Replay it out of order.</li>
+<li>Replay it twice.</li>
+<li>Replay it with a different state value.</li>
+<li>Check whether the server enforces the rule.</li>
+</ol>
+<p>If the server accepts the request, the workflow is enforced only in the UI.</p>
+<h2>Concurrency and state</h2>
+<p>Even a correct sequential check can fail under concurrency:</p>
+<ul>
+<li>Two requests read the same state.</li>
+<li>Both pass the check.</li>
+<li>Both perform the action.</li>
+</ul>
+<p>This is a check-then-act race, covered in a later lesson. For workflow analysis, note where the state is read and where it is written. If the gap between them is not atomic, the workflow can be violated by timing.</p>
+<h2>A realistic failure chain</h2>
+<p>A store has a checkout, a payment step, and a fulfilment step. The UI guides the customer through them in order. The API exposes each step separately.</p>
+<p>The completion endpoint checks that the order exists and belongs to the caller, but not that it was paid. A customer calls completion directly. The warehouse receives a valid order and ships goods that were never paid for.</p>
+<p>The failure is not a missing authentication check. The caller is authenticated and owns the order. The failure is a missing <strong>state precondition</strong>.</p>
+<h2>Testing method</h2>
+<ol>
+<li>Map the workflow and its states.</li>
+<li>Write the invariants for each transition.</li>
+<li>Capture each step as a legitimate request.</li>
+<li>Try each step out of order.</li>
+<li>Try each step twice.</li>
+<li>Try a later step with the state of an earlier step.</li>
+<li>Try alternate routes, methods, and versions.</li>
+<li>Try client-supplied state fields.</li>
+<li>Try concurrent requests where timing matters.</li>
+<li>Record the state before and after.</li>
+</ol>
+<h2>Remediation</h2>
+<ul>
+<li><strong>Write invariants down</strong> before implementing the workflow.</li>
+<li><strong>Use an explicit state machine</strong> with allowed transitions.</li>
+<li><strong>Check the state precondition</strong> in the endpoint that performs the transition.</li>
+<li><strong>Check ownership and role</strong> in addition to state.</li>
+<li><strong>Make critical operations atomic or transactional.</strong></li>
+<li><strong>Use idempotency keys</strong> for repeatable financial actions.</li>
+<li><strong>Reject out-of-order and repeated steps</strong> with a clear error.</li>
+<li><strong>Do not accept state from general updates.</strong></li>
+<li><strong>Audit every transition</strong> with actor, time, prior state, and new state.</li>
+<li><strong>Test out-of-order, repeated, and concurrent requests.</strong></li>
+</ul>
+<h2>Knowledge check</h2>
+<ol>
+<li>What is an invariant? Give three examples.</li>
+<li>Why is a UI-only rule not a security control?</li>
+<li>What is the difference between authorization and a state check?</li>
+<li>Why should the same state be checked on read and write?</li>
+<li>What does an explicit transition table buy you?</li>
+<li>Why can repeating an action be dangerous?</li>
+<li>What is client-controlled state?</li>
+<li>Where can a concurrency gap break a workflow?</li>
+</ol>
+<p>Next: <a href="02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="../intermediate/05-tenant-boundaries.html"><span>Previous</span><strong>Tenant, Parent-Child, and Aggregate Boundaries</strong></a><a class="pager-link next" href="02-money-and-quantity.html"><span>Next</span><strong>Price, Quantity, Discounts, and Negative Values</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

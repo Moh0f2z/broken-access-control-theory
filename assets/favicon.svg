@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Broken Access Control Academy">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5ee7ff"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0b1219"/>
+  <path d="M32 8 52 17v14c0 12-8.5 21-20 25C20.5 52 12 43 12 31V17L32 8Z" fill="none" stroke="url(#g)" stroke-width="3"/>
+  <path d="M32 20a6 6 0 0 0-6 6v3h-2v11h16V29h-2v-3a6 6 0 0 0-6-6Zm0 4a2 2 0 0 1 2 2v3h-4v-3a2 2 0 0 1 2-2Z" fill="url(#g)"/>
+  <path d="M24 44h16" stroke="#5ee7ff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+</svg>

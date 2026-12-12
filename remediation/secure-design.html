@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure Design and Remediation · Broken Access Control Academy</title>
+<meta name="description" content="Deny by default, central policy, canonicalization, object and tenant checks, server-owned truth, atomicity, audit, and verification.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html" class="active" aria-current="page">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Remediation</span><span>/</span><span aria-current="page">Secure Design and Remediation</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Secure Design and Remediation</h1>
+<blockquote>
+<p><strong>Level:</strong> All levels · <strong>Time:</strong> 50 minutes · <strong>Prerequisite:</strong> the Intermediate and Advanced paths are recommended.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>Access-control bugs are rarely fixed one request at a time. The durable fix is an architecture in which the correct decision is the default:</p>
+<ul>
+<li>Every route is denied unless explicitly public.</li>
+<li>Every object is authorized after it is resolved.</li>
+<li>Every identifier is parsed once and used consistently.</li>
+<li>Every tenant predicate is part of the query.</li>
+<li>Every sensitive field is server-controlled.</li>
+<li>Every state transition is explicit and atomic.</li>
+<li>Every decision is audited.</li>
+<li>Every negative path is tested.</li>
+</ul>
+<h2>Principle 1: Deny by default</h2>
+<p>A new route should be protected until someone explicitly makes it public.</p>
+<p>Practical forms:</p>
+<ul>
+<li>A default authentication requirement at the router or gateway.</li>
+<li>A policy declaration next to each route.</li>
+<li>A startup check that fails if a protected route lacks a policy.</li>
+<li>A test that enumerates routes and asserts a policy exists.</li>
+</ul>
+<p>Avoid:</p>
+<ul>
+<li>A global “allow” switch.</li>
+<li>Routes registered after a catch-all.</li>
+<li>Guards that depend on path spelling.</li>
+<li>Admin checks that are only a path prefix.</li>
+<li>Default roles when the role is missing.</li>
+</ul>
+<p>Deny by default turns a forgotten check into a visible failure (a denied request) rather than a silent exposure.</p>
+<h2>Principle 2: Centralize the decision</h2>
+<p>Authorization logic should have one definition per action.</p>
+<p>A centralized policy:</p>
+<ul>
+<li>Defines what “owner,” “member,” “admin,” and “tenant” mean.</li>
+<li>Applies the same rule to every route variant.</li>
+<li>Returns a consistent allow/deny decision.</li>
+<li>Is easy to review and test.</li>
+<li>Cannot be silently weakened by a new endpoint.</li>
+</ul>
+<p>The policy may be a library, a service, or a declarative model. The important property is that endpoints do not invent their own checks.</p>
+<h2>Principle 3: Authorize the resolved object</h2>
+<p>The check must use the record that will be returned or changed.</p>
+<p>The order is:</p>
+<ol>
+<li>Authenticate the caller.</li>
+<li>Canonicalize the input.</li>
+<li>Resolve the object.</li>
+<li>Apply the policy to the resolved object and the action.</li>
+<li>Perform the action.</li>
+<li>Audit the decision.</li>
+</ol>
+<p>Do not authorize a raw identifier before resolving it. Do not authorize a parent and then act on a child. Do not authorize a list by checking its first element.</p>
+<h2>Principle 4: Canonicalize once</h2>
+<p>Ambiguity is the enemy of authorization. Choose one trusted layer to decode and normalize, then reject ambiguous inputs.</p>
+<p>Rules:</p>
+<ul>
+<li>Reject duplicate query, form, and JSON keys.</li>
+<li>Reject arrays and objects where a scalar is expected.</li>
+<li>Reject encoded separators and null bytes in identifiers.</li>
+<li>Normalize trailing and double slashes once.</li>
+<li>Apply the same rules in the proxy and the origin.</li>
+<li>Use the same parsed value for the policy and the lookup.</li>
+<li>Authorize after all rewrites, on the final route and object.</li>
+</ul>
+<h2>Principle 5: Scope every query</h2>
+<p>Where possible, put the ownership and tenant predicate in the query itself:</p>
+<blockquote>
+<p>Select the record by identifier <strong>and</strong> tenant <strong>and</strong> owner.</p>
+</blockquote>
+<p>This is defense in depth. Even if a later check is forgotten, the query cannot return another tenant&#39;s row.</p>
+<p>Scope:</p>
+<ul>
+<li>Detail queries.</li>
+<li>List queries.</li>
+<li>Search queries.</li>
+<li>Aggregates and reports.</li>
+<li>Exports.</li>
+<li>Batch operations.</li>
+<li>Background jobs.</li>
+</ul>
+<p>A query that runs without the tenant predicate is a boundary failure waiting to happen.</p>
+<h2>Principle 6: Server owns the truth</h2>
+<p>The client may choose <strong>what</strong> to do, not <strong>whether it is allowed</strong> or <strong>what it is worth</strong>.</p>
+<p>Server-controlled values:</p>
+<ul>
+<li>Identity, role, tenant, permissions.</li>
+<li>Prices, totals, discounts, currency.</li>
+<li>Balances, quotas, limits.</li>
+<li>State transitions and approval status.</li>
+<li>Ownership and membership.</li>
+<li>Feature access and flags.</li>
+</ul>
+<p>If a value affects authorization or money, it must come from a trusted source, not from the request.</p>
+<h2>Principle 7: Separate input from storage</h2>
+<p>Do not copy a client object directly into a stored record.</p>
+<p>Use:</p>
+<ul>
+<li>An explicit input model with allowed fields.</li>
+<li>A separate update operation per field group.</li>
+<li>An allowlist for each role and state.</li>
+<li>A field-level policy for sensitive fields.</li>
+<li>A response model that shapes output by role.</li>
+</ul>
+<p>This prevents mass assignment and response-side leaks at the same time.</p>
+<h2>Principle 8: Make state transitions explicit</h2>
+<p>A workflow should be a state machine, not a status field the client can set.</p>
+<p>For each transition:</p>
+<ul>
+<li>Define the from-state and to-state.</li>
+<li>Define the actor and role.</li>
+<li>Define the preconditions.</li>
+<li>Define the side effects.</li>
+<li>Define the audit record.</li>
+<li>Reject out-of-order and repeated transitions.</li>
+</ul>
+<p>A general update endpoint should not accept a status, role, owner, or price field.</p>
+<h2>Principle 9: Make critical operations atomic</h2>
+<p>For money, stock, quotas, and one-time actions:</p>
+<ul>
+<li>Use conditional updates or transactions.</li>
+<li>Use unique constraints for one-time records.</li>
+<li>Use idempotency keys for retries.</li>
+<li>Serialize per-account operations where needed.</li>
+<li>Compensate on partial failure.</li>
+<li>Reconcile ledgers and totals.</li>
+</ul>
+<p>A check-then-act gap is a bug even if it is hard to reproduce. Design it out.</p>
+<h2>Principle 10: Audit the decision</h2>
+<p>An audit record should answer:</p>
+<ul>
+<li>Who was the actor?</li>
+<li>What action was requested?</li>
+<li>Which object was affected?</li>
+<li>What was the decision (allow or deny)?</li>
+<li>Why was it made (policy, role, ownership, tenant)?</li>
+<li>When did it happen?</li>
+<li>Which request or correlation identifier ties it together?</li>
+</ul>
+<p>Do not log passwords, tokens, full personal data, or session cookies. Protect the audit log from tampering and set a retention policy.</p>
+<p>Audit is not a prevention control, but it is essential for detection, investigation, and accountability.</p>
+<h2>Principle 11: Test the negative path</h2>
+<p>Every policy needs a negative test:</p>
+<ul>
+<li>A non-owner is denied.</li>
+<li>A lower role is denied.</li>
+<li>Another tenant is denied.</li>
+<li>A missing identifier is denied.</li>
+<li>An ambiguous input is rejected.</li>
+<li>A repeated action is rejected or idempotent.</li>
+<li>A concurrent action does not double-spend.</li>
+</ul>
+<p>Tests should cover every route variant, method, and version. A policy without a negative test is a hypothesis.</p>
+<h2>A remediation sequence</h2>
+<p>When a finding is confirmed:</p>
+<ol>
+<li><strong>Contain:</strong> disable the route, add a temporary guard, or restrict access.</li>
+<li><strong>Fix the cause:</strong> apply the policy to the resolved object and every variant.</li>
+<li><strong>Scope the fix:</strong> list all routes, versions, methods, and features that share the pattern.</li>
+<li><strong>Add tests:</strong> positive, negative, cross-tenant, ambiguous input, concurrency.</li>
+<li><strong>Audit:</strong> confirm the decision is recorded.</li>
+<li><strong>Retest:</strong> repeat the original steps and the bypass variants.</li>
+<li><strong>Monitor:</strong> watch for attempts and anomalies.</li>
+<li><strong>Review:</strong> update the design guidance so the pattern is not reintroduced.</li>
+</ol>
+<h2>A review checklist</h2>
+<ul>
+<li>Every protected route has an authentication requirement.</li>
+<li>Every object route loads the object and checks ownership.</li>
+<li>Nested routes check every object in the path.</li>
+<li>The guard and endpoint use the same parsed identifier.</li>
+<li>Identifiers are strictly parsed; arrays and objects are rejected.</li>
+<li>Duplicate query and JSON keys are rejected.</li>
+<li>Encoded separators, double slashes, dot segments, and null bytes are rejected.</li>
+<li>Every API version and route variant shares the policy.</li>
+<li>Every mutating method is guarded.</li>
+<li>Admin functions check the role at the endpoint, not by path prefix.</li>
+<li>Proxy identity and routing headers are not trusted.</li>
+<li>Prices, totals, roles, and state are server-controlled.</li>
+<li>Quotas are enforced server-side and atomically.</li>
+<li>Check-then-act sequences are atomic.</li>
+<li>Role changes prevent self-escalation and protect the last admin.</li>
+<li>Audit logs record allow and deny decisions without secrets.</li>
+<li>Negative tests exist for every policy.</li>
+<li>Exports and reports are scoped like their source data.</li>
+<li>Notifications and links do not bypass authorization.</li>
+<li>Legacy and debug routes are retired or protected.</li>
+</ul>
+<h2>Knowledge check</h2>
+<ol>
+<li>What does deny by default mean?</li>
+<li>Why centralize authorization policy?</li>
+<li>Why authorize the resolved object rather than the raw identifier?</li>
+<li>What does canonicalize once mean?</li>
+<li>Why put the tenant predicate in the query?</li>
+<li>Which values must be server-controlled?</li>
+<li>Why separate input models from stored records?</li>
+<li>What should an audit record contain?</li>
+</ol>
+<p>Next: <a href="../teaching/instructor-guide.html">Instructor Guide</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="../methodology/02-evidence-impact-reporting.html"><span>Previous</span><strong>Evidence, Impact, and Reporting</strong></a><a class="pager-link next" href="../teaching/instructor-guide.html"><span>Next</span><strong>Instructor Guide</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quotas, Rate Limits, and Multi-Step Transactions · Broken Access Control Academy</title>
+<meta name="description" content="Counter abuse, reset flaws, partial failure, rollback, and the authorization of repeated or multi-step operations.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html" class="active" aria-current="page">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Advanced Path</span><span>/</span><span aria-current="page">Quotas, Rate Limits, and Multi-Step Transactions</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Quotas, Rate Limits, and Multi-Step Transactions</h1>
+<blockquote>
+<p><strong>Level:</strong> Advanced · <strong>Time:</strong> 40 minutes · <strong>Prerequisite:</strong> <a href="03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a>.</p>
+</blockquote>
+<h2>Core idea</h2>
+<p>A quota is an authorization rule expressed as a limit: you may do this <strong>n</strong> times per period, per account, per tenant, or per resource. A rate limit is a quota over time.</p>
+<p>These controls are security-relevant because they bound abuse: password attempts, coupon redemptions, exports, invitations, refunds, API calls, and resource creation.</p>
+<p>A quota fails when the counter, the scope, the period, or the reset is wrong.</p>
+<h2>Quota dimensions</h2>
+<p>Every quota has four dimensions:</p>
+<ol>
+<li><strong>What is counted:</strong> requests, attempts, successes, bytes, records, value.</li>
+<li><strong>Who is counted:</strong> account, IP, tenant, API key, device, session.</li>
+<li><strong>Over what period:</strong> second, minute, day, month, lifetime.</li>
+<li><strong>What happens at the limit:</strong> reject, queue, throttle, charge, or degrade.</li>
+</ol>
+<p>A quota that counts the wrong thing is not a control. Counting requests but not successes lets an attacker retry until one succeeds. Counting by IP but not by account lets an attacker rotate addresses. Counting per session but not per user lets an attacker create new sessions.</p>
+<h2>Counter scope</h2>
+<p>The scope must match the abuse you are trying to prevent.</p>
+<p>Examples:</p>
+<ul>
+<li>Login attempts should be limited per account and per IP, not only per session.</li>
+<li>Coupon redemptions should be limited per account and per coupon.</li>
+<li>Invitations should be limited per tenant and per period.</li>
+<li>Exports should be limited per user and per tenant.</li>
+<li>Password resets should be limited per account and per address.</li>
+<li>Refunds should be limited per order and per payment.</li>
+</ul>
+<p>A quota scoped too broadly can be bypassed by creating a new scope. A quota scoped too narrowly can be bypassed by staying under each limit while exceeding the total.</p>
+<h2>Reset behavior</h2>
+<p>Quotas reset over time. The reset must be:</p>
+<ul>
+<li><strong>Server-side:</strong> the client cannot choose the period.</li>
+<li><strong>Monotonic:</strong> time does not move backward.</li>
+<li><strong>Consistent:</strong> all instances use the same clock and storage.</li>
+<li><strong>Atomic:</strong> the counter update is not lost under concurrency.</li>
+<li><strong>Auditable:</strong> the count and the reset are recorded.</li>
+</ul>
+<p>Common failures:</p>
+<ul>
+<li>The client sends the period or the reset time.</li>
+<li>The counter resets on every request.</li>
+<li>The counter is stored per process, so multiple instances do not share it.</li>
+<li>The counter is lost on restart.</li>
+<li>The reset uses the client&#39;s time zone.</li>
+<li>The counter is incremented after the action, so a failed action still consumes quota, or a successful action does not.</li>
+</ul>
+<h2>Off-by-one and boundary errors</h2>
+<p>Test the boundary:</p>
+<ul>
+<li>The limit minus one.</li>
+<li>The limit.</li>
+<li>The limit plus one.</li>
+<li>Zero, negative, and huge values.</li>
+<li>Exactly at the reset boundary.</li>
+<li>Two requests at the same moment.</li>
+</ul>
+<p>An off-by-one error can allow one extra action per period, which is significant for financial or invitation quotas.</p>
+<h2>Multi-step transactions</h2>
+<p>A multi-step transaction is a sequence of operations that must succeed or fail together:</p>
+<ul>
+<li>Reserve stock, charge payment, create order.</li>
+<li>Debit wallet, credit recipient, record ledger.</li>
+<li>Create invoice, charge card, send receipt.</li>
+<li>Approve request, grant access, notify user.</li>
+<li>Transfer ownership, update permissions, audit.</li>
+</ul>
+<p>Each step can fail. If the server does not handle partial failure, the system can end in an inconsistent state:</p>
+<ul>
+<li>Payment charged, order not created.</li>
+<li>Stock reserved, payment failed, stock never released.</li>
+<li>Wallet debited, recipient not credited.</li>
+<li>Access granted, approval not recorded.</li>
+<li>Ownership transferred, old owner still has access.</li>
+</ul>
+<h2>Rollback and compensation</h2>
+<p>A transaction should either commit all steps or roll them back. If the steps span services, a distributed transaction or a compensating action is needed.</p>
+<p>Compensation is an action that reverses a previous step:</p>
+<ul>
+<li>Refund a charge.</li>
+<li>Release a stock reservation.</li>
+<li>Reverse a ledger entry.</li>
+<li>Revoke access.</li>
+<li>Restore ownership.</li>
+</ul>
+<p>Compensation must be:</p>
+<ul>
+<li>Idempotent.</li>
+<li>Recorded.</li>
+<li>Retried on failure.</li>
+<li>Monitored for incomplete states.</li>
+</ul>
+<p>A system that only logs the failure but does not compensate leaves the inconsistency in place.</p>
+<h2>Partial failure as an attack surface</h2>
+<p>An attacker can exploit partial failure:</p>
+<ul>
+<li>Cause the payment step to fail after the order is created, then retry the free part.</li>
+<li>Cause the notification to fail after access is granted, then repeat the grant.</li>
+<li>Cause the audit write to fail, then perform the action without a record.</li>
+<li>Cause the rollback to fail, then keep the benefit.</li>
+</ul>
+<p>Test failure paths, not only the happy path. The happy path is usually correct; the failure path is where the invariants break.</p>
+<h2>Quotas and multi-step flows</h2>
+<p>Quotas interact with multi-step flows:</p>
+<ul>
+<li>A quota may be consumed at the start, the middle, or the end.</li>
+<li>A failed step may or may not refund the quota.</li>
+<li>A retry may consume the quota twice.</li>
+<li>A concurrent request may bypass the counter.</li>
+<li>A reset may occur between steps.</li>
+</ul>
+<p>Define when the quota is consumed and whether it is refunded on failure. Test the boundary between steps.</p>
+<h2>Testing method</h2>
+<ol>
+<li>Identify every quota and its dimensions.</li>
+<li>Test the limit minus one, the limit, and the limit plus one.</li>
+<li>Test the reset boundary.</li>
+<li>Test concurrent requests at the boundary.</li>
+<li>Test different scopes: account, IP, tenant, session.</li>
+<li>Map a multi-step transaction and its failure points.</li>
+<li>Force each step to fail in a test environment.</li>
+<li>Check whether the system compensates.</li>
+<li>Check whether quotas are consumed or refunded correctly.</li>
+<li>Record the state before and after.</li>
+</ol>
+<h2>Remediation</h2>
+<ul>
+<li><strong>Define the counted event, scope, period, and limit explicitly.</strong></li>
+<li><strong>Store counters server-side and atomically.</strong></li>
+<li><strong>Use a consistent clock and shared storage.</strong></li>
+<li><strong>Count successes, not only attempts,</strong> where appropriate.</li>
+<li><strong>Test boundaries and concurrency.</strong></li>
+<li><strong>Make multi-step transactions atomic</strong> or compensate on failure.</li>
+<li><strong>Make compensation idempotent and audited.</strong></li>
+<li><strong>Define quota consumption and refund rules.</strong></li>
+<li><strong>Monitor for stuck, partial, and duplicated states.</strong></li>
+</ul>
+<h2>Knowledge check</h2>
+<ol>
+<li>What are the four dimensions of a quota?</li>
+<li>Why can an IP-only quota be bypassed?</li>
+<li>Why must the reset be server-side?</li>
+<li>What is an off-by-one quota error?</li>
+<li>What is a multi-step transaction?</li>
+<li>What is compensation?</li>
+<li>Why is partial failure an attack surface?</li>
+<li>When should a quota be consumed in a multi-step flow?</li>
+</ol>
+<p>Next: <a href="05-chaining.html">Cross-Feature Authorization and Chaining</a>.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="03-races-and-toctou.html"><span>Previous</span><strong>Race Conditions, TOCTOU, and Double Spending</strong></a><a class="pager-link next" href="05-chaining.html"><span>Next</span><strong>Cross-Feature Authorization and Chaining</strong></a></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>

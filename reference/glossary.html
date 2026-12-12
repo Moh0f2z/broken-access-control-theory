@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · Broken Access Control Academy</title>
+<meta name="description" content="Definitions of the access-control, identity, object, business-logic, and testing terms used in this edition.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span class="burger"></span> Menu</label>
+  <a class="brand" href="../index.html">
+    <img src="../assets/favicon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><strong>Broken Access Control</strong><small>Academy</small></span>
+  </a>
+  <span class="badge">Theory edition</span>
+  <a class="top-link" href="../all.html">All lessons</a>
+</header>
+<label for="nav-toggle" class="nav-scrim" aria-hidden="true"></label>
+<div class="layout">
+  <aside class="sidebar" aria-label="Course navigation">
+    <label for="nav-toggle" class="sidebar-close" aria-hidden="true">Close ×</label>
+    <div class="sidebar-head">
+      <p class="sidebar-kicker">Code-free curriculum</p>
+      <p class="sidebar-title">Who, what, which object?</p>
+    </div>
+    <nav class="nav"><details class="nav-group" open><summary>Start Here</summary><ul><li><a href="../index.html">Broken Access Control Academy</a></li><li><a href="../start/about.html">About This Theory Edition</a></li><li><a href="../start/course-introduction.html">Course Introduction</a></li><li><a href="../start/learning-path.html">Learning Path</a></li></ul></details>
+<details class="nav-group" open><summary>Beginner Path</summary><ul><li><a href="../beginner/01-web-applications-and-http.html">Web Applications and HTTP</a></li><li><a href="../beginner/02-authentication-vs-authorization.html">Authentication vs Authorization</a></li><li><a href="../beginner/03-access-control-models.html">Access Control Models</a></li><li><a href="../beginner/04-broken-access-control.html">Broken Access Control</a></li><li><a href="../beginner/05-idor-and-bola.html">IDOR and BOLA</a></li><li><a href="../beginner/06-http-requests.html">HTTP Requests for Security Testing</a></li></ul></details>
+<details class="nav-group" open><summary>Intermediate Path</summary><ul><li><a href="../intermediate/01-object-authorization.html">Object-Level Authorization</a></li><li><a href="../intermediate/02-identifier-ambiguity.html">Identifier Ambiguity and Parser Differentials</a></li><li><a href="../intermediate/03-function-level-access.html">Function-Level Access Control and Privilege Escalation</a></li><li><a href="../intermediate/04-mass-assignment.html">Mass Assignment and Property-Level Authorization</a></li><li><a href="../intermediate/05-tenant-boundaries.html">Tenant, Parent-Child, and Aggregate Boundaries</a></li></ul></details>
+<details class="nav-group" open><summary>Advanced Path</summary><ul><li><a href="../advanced/01-business-logic.html">Business Logic Fundamentals and Workflow</a></li><li><a href="../advanced/02-money-and-quantity.html">Price, Quantity, Discounts, and Negative Values</a></li><li><a href="../advanced/03-races-and-toctou.html">Race Conditions, TOCTOU, and Double Spending</a></li><li><a href="../advanced/04-quotas-and-transactions.html">Quotas, Rate Limits, and Multi-Step Transactions</a></li><li><a href="../advanced/05-chaining.html">Cross-Feature Authorization and Chaining</a></li></ul></details>
+<details class="nav-group" open><summary>Methodology</summary><ul><li><a href="../methodology/01-testing-methodology.html">Security Testing Methodology</a></li><li><a href="../methodology/02-evidence-impact-reporting.html">Evidence, Impact, and Reporting</a></li></ul></details>
+<details class="nav-group" open><summary>Remediation</summary><ul><li><a href="../remediation/secure-design.html">Secure Design and Remediation</a></li></ul></details>
+<details class="nav-group" open><summary>Teaching</summary><ul><li><a href="../teaching/instructor-guide.html">Instructor Guide</a></li><li><a href="../teaching/student-workbook.html">Student Workbook</a></li></ul></details>
+<details class="nav-group" open><summary>Scenarios</summary><ul><li><a href="../scenarios/briefs.html">Scenario Briefs</a></li></ul></details>
+<details class="nav-group" open><summary>Reference</summary><ul><li><a href="../reference/glossary.html" class="active" aria-current="page">Glossary</a></li></ul></details></nav>
+    <div class="sidebar-foot">
+      <a href="../start/about.html">About this edition</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Reference</span><span>/</span><span aria-current="page">Glossary</span></nav>
+    <div class="edition-note"><strong>Theory edition.</strong> This page contains no implementation code, code walkthroughs, or visual captures.</div>
+    <article class="prose">
+<h1>Glossary</h1>
+<h2>Identity and access</h2>
+<p><strong>Access control.</strong> The process of deciding whether a principal may perform an action on a resource.</p>
+<p><strong>Access control model.</strong> A rule or framework for making access decisions, such as DAC, MAC, RBAC, ABAC, ReBAC, ownership, or multi-tenancy.</p>
+<p><strong>Authentication.</strong> Proving an identity. Answers “who is calling?”</p>
+<p><strong>Authorization.</strong> Deciding whether a principal may perform an action on a resource. Answers “what may they do?”</p>
+<p><strong>Principal.</strong> The authenticated identity making a request: a user, service, or device.</p>
+<p><strong>Role.</strong> A named collection of permissions, such as viewer, member, admin, or owner.</p>
+<p><strong>Privilege.</strong> The ability to perform a specific action.</p>
+<p><strong>Permission.</strong> An allowance to perform an action on a resource.</p>
+<p><strong>Policy.</strong> The rule that maps a principal, action, object, and context to an allow or deny decision.</p>
+<p><strong>Deny by default.</strong> A design principle in which access is denied unless explicitly allowed.</p>
+<p><strong>Least privilege.</strong> Giving a principal only the access needed for its task.</p>
+<p><strong>Separation of duties.</strong> Requiring more than one actor or condition for a sensitive action.</p>
+<p><strong>Privilege escalation.</strong> Gaining access or capabilities beyond those intended for the principal. Vertical escalation moves to a higher role; horizontal escalation moves to another user&#39;s resources at the same role.</p>
+<h2>Objects and references</h2>
+<p><strong>Object.</strong> A stored or managed thing: a user, project, document, order, invoice, wallet, or tenant.</p>
+<p><strong>Object identifier.</strong> A value that refers to an object, such as a sequential number, UUID, slug, or composite key.</p>
+<p><strong>Reference.</strong> The way a request names an object: in a path, query, body, header, cookie, or nested route.</p>
+<p><strong>Direct object reference.</strong> A reference that exposes an internal identifier.</p>
+<p><strong>Indirect object reference.</strong> A reference that maps to an object through a per-user key, signed value, or lookup.</p>
+<p><strong>IDOR.</strong> Insecure Direct Object Reference: an object reference without an authorization check.</p>
+<p><strong>BOLA.</strong> Broken Object Level Authorization: an API failure to authorize at the individual object level.</p>
+<p><strong>Object graph.</strong> The network of objects and relationships in an application, such as tenant → project → document → comment.</p>
+<p><strong>Parent-child relationship.</strong> A containment relationship in which a child belongs to a parent.</p>
+<p><strong>Ownership.</strong> A relationship in which a principal is responsible for or entitled to an object.</p>
+<p><strong>Tenant.</strong> An isolation boundary such as an organization, workspace, or account.</p>
+<p><strong>Aggregate.</strong> A value or view derived from multiple records, such as a count, sum, report, or export.</p>
+<h2>Failures</h2>
+<p><strong>Broken access control.</strong> A family of failures in which the application does not correctly enforce who may perform an action on a resource.</p>
+<p><strong>Horizontal privilege escalation.</strong> Acting on another user&#39;s resource at the same privilege level.</p>
+<p><strong>Vertical privilege escalation.</strong> Performing a function reserved for a higher privilege level.</p>
+<p><strong>Function-level access control.</strong> The decision whether a principal may perform a function at all, independent of a specific object.</p>
+<p><strong>MFLAC.</strong> Missing function-level access control.</p>
+<p><strong>Mass assignment.</strong> Accepting client-provided fields into a stored record without restricting which fields the caller may set.</p>
+<p><strong>Over-posting.</strong> Sending additional fields beyond those the UI exposes, in the hope that the server accepts them.</p>
+<p><strong>Property-level authorization.</strong> The decision whether a principal may read or write a specific field of an object.</p>
+<p><strong>Parameter pollution.</strong> Supplying duplicate or conflicting parameters so that different layers interpret the request differently.</p>
+<p><strong>Parser differential.</strong> A disagreement between two components about the meaning of the same input.</p>
+<p><strong>Path normalization.</strong> The process of converting a path to a canonical form by resolving slashes, dot segments, encoding, and case.</p>
+<p><strong>Type confusion.</strong> A mismatch between the type a guard expects and the type an endpoint uses.</p>
+<p><strong>TOCTOU.</strong> Time-of-check to time-of-use: a gap between reading a value and acting on it, during which the value can change.</p>
+<p><strong>Race condition.</strong> A failure caused by the timing or interleaving of concurrent operations.</p>
+<p><strong>Double spending.</strong> Using the same value more than once, such as a balance, coupon, credit, or refund.</p>
+<p><strong>Workflow bypass.</strong> Performing a later step without the required earlier steps or state.</p>
+<p><strong>State machine.</strong> A model of allowed states and transitions for an object or process.</p>
+<p><strong>Invariant.</strong> A statement that must remain true across all valid operations.</p>
+<p><strong>Idempotency.</strong> The property that repeating an operation produces the same result.</p>
+<p><strong>Atomicity.</strong> The property that a set of operations succeeds or fails as a unit.</p>
+<p><strong>Compensation.</strong> An action that reverses a previous step after a partial failure.</p>
+<p><strong>Quota.</strong> A limit on how many times an action may occur per principal, object, or period.</p>
+<p><strong>Rate limit.</strong> A quota over time.</p>
+<h2>HTTP and testing</h2>
+<p><strong>HTTP.</strong> The protocol for requests and responses on the web.</p>
+<p><strong>HTTPS.</strong> HTTP carried inside TLS, providing encryption and server authentication in transit.</p>
+<p><strong>Request.</strong> A message from a client to a server, containing a method, target, headers, and optional body.</p>
+<p><strong>Response.</strong> A message from a server to a client, containing a status, headers, and optional body.</p>
+<p><strong>Method.</strong> The intended operation in a request, such as GET, POST, PUT, PATCH, or DELETE.</p>
+<p><strong>Status code.</strong> A three-digit result code. 401 means unauthenticated; 403 means authenticated but forbidden; 404 means not found or deliberately masked.</p>
+<p><strong>Header.</strong> Metadata in a request or response, such as Authorization, Cookie, Content-Type, or Host.</p>
+<p><strong>Cookie.</strong> A small name/value pair stored by the client and sent with later requests to the same site.</p>
+<p><strong>Session.</strong> A server-side record associated with a session identifier, used to remember an authenticated principal.</p>
+<p><strong>Token.</strong> A credential presented in a request, often in the Authorization header.</p>
+<p><strong>Content type.</strong> A header describing the format of a body, such as JSON, form data, or multipart.</p>
+<p><strong>Baseline.</strong> A known-good request or response used as a control in testing.</p>
+<p><strong>Control request.</strong> A request that proves the endpoint works for an authorized caller.</p>
+<p><strong>Negative test.</strong> A test that verifies an unauthorized caller is denied.</p>
+<p><strong>One-variable method.</strong> Changing exactly one input between a control request and a test request, so the result can be attributed.</p>
+<p><strong>Test matrix.</strong> A table of objects, actions, identities, and expected results.</p>
+<p><strong>Evidence.</strong> Reproducible request, response, and state information that supports a finding.</p>
+<p><strong>Impact.</strong> The business and security consequence of a finding.</p>
+<p><strong>Root cause.</strong> The missing or misapplied decision that allows the failure.</p>
+<p><strong>Remediation.</strong> The design or code change that removes the cause of a finding.</p>
+<p><strong>Retest.</strong> A repeat of the original test and its bypass variants after a fix.</p>
+<h2>Business logic</h2>
+<p><strong>Business rule.</strong> A constraint or policy specific to the application&#39;s domain.</p>
+<p><strong>Checkout.</strong> The sequence of steps that creates and pays for an order.</p>
+<p><strong>Reconciliation.</strong> Comparing related financial values, such as order, invoice, charge, and refund totals, to detect inconsistency.</p>
+<p><strong>Minor units.</strong> The smallest unit of a currency, such as cents, used for integer arithmetic.</p>
+<p><strong>Coupon.</strong> A rule that grants a discount under conditions of eligibility, scope, stacking, and use.</p>
+<p><strong>Quota reset.</strong> The server-side boundary at which a quota counter returns to its initial value.</p>
+<p><strong>Partial failure.</strong> A multi-step operation in which some steps succeed and others fail, leaving inconsistent state.</p>
+<p><strong>Audit log.</strong> A record of who did what, to which object, with which decision, and when.</p>
+<p><strong>Idempotency key.</strong> A value that identifies an operation so repeated requests return the same result instead of repeating the effect.</p>
+<h2>Models</h2>
+<p><strong>DAC.</strong> Discretionary access control: the owner decides who may access a resource.</p>
+<p><strong>MAC.</strong> Mandatory access control: a central authority assigns labels and clearances.</p>
+<p><strong>RBAC.</strong> Role-based access control: permissions are assigned to roles, and users to roles.</p>
+<p><strong>ABAC.</strong> Attribute-based access control: policy evaluates attributes of subject, resource, action, and environment.</p>
+<p><strong>ReBAC.</strong> Relationship-based access control: access follows relationships in a graph.</p>
+<p><strong>Multi-tenancy.</strong> One application serving multiple isolated organizations or workspaces.</p>
+<p><strong>Zero trust.</strong> A design posture that does not grant trust based on network location and verifies every request.</p>
+
+    </article>
+    <nav class="pager" aria-label="Lesson pagination"><a class="pager-link previous" href="../scenarios/briefs.html"><span>Previous</span><strong>Scenario Briefs</strong></a><span class="pager-spacer"></span></nav>
+  </main>
+</div>
+<footer class="footer">
+  <p>Broken Access Control Academy · Theory edition · No client-side JavaScript.</p>
+  <p>Use only on systems you own or have explicit written permission to test.</p>
+</footer>
+</body>
+</html>
